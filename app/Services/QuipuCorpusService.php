@@ -51,29 +51,32 @@ class QuipuCorpusService
 
     public function listQuipus(string $search = '', int $minCords = 0): array
     {
-        $rows = DB::connection('quipu')->select("
-            SELECT
-                q.codigo_qu, q.codigos_kh, q.alias, q.museo, q.procedencia,
-                q.cuerdas_colgantes,
-                COUNT(c.cuerda_uid) AS cuerdas_registradas,
-                SUM(CASE WHEN c.valor IS NOT NULL THEN 1 ELSE 0 END) AS con_valor,
-                SUM(CASE WHEN c.color IS NOT NULL AND c.color != '' THEN 1 ELSE 0 END) AS con_color,
-                SUM(COALESCE(c.valor, 0)) AS suma_valores_disponibles
-            FROM quipus q
-            LEFT JOIN cuerdas c ON c.codigo_qu = q.codigo_qu
-            GROUP BY q.codigo_qu
-            ORDER BY q.ordinal ASC
-        ");
+        $rows = Cache::remember('quipu:corpus:list:v1', 3600, static function (): array {
+            return DB::connection('quipu')->select("
+                SELECT
+                    q.codigo_qu, q.codigos_kh, q.alias, q.museo, q.procedencia,
+                    q.cuerdas_colgantes,
+                    COUNT(c.cuerda_uid) AS cuerdas_registradas,
+                    SUM(CASE WHEN c.valor IS NOT NULL THEN 1 ELSE 0 END) AS con_valor,
+                    SUM(CASE WHEN c.color IS NOT NULL AND c.color != '' THEN 1 ELSE 0 END) AS con_color,
+                    SUM(COALESCE(c.valor, 0)) AS suma_valores_disponibles
+                FROM quipus q
+                LEFT JOIN cuerdas c ON c.codigo_qu = q.codigo_qu
+                GROUP BY q.codigo_qu
+                ORDER BY q.ordinal ASC
+            ");
+        });
 
-        $q = mb_strtolower(trim($search));
-        $filtered = array_values(array_filter($rows, static function ($r) use ($q, $minCords) {
+        $toLower = static fn (string $v): string => function_exists('mb_strtolower') ? mb_strtolower($v) : strtolower($v);
+        $q = $toLower(trim($search));
+        $filtered = array_values(array_filter($rows, static function ($r) use ($q, $minCords, $toLower) {
             if ((int) $r->cuerdas_colgantes < $minCords) {
                 return false;
             }
             if ($q === '') {
                 return true;
             }
-            $haystack = mb_strtolower(implode(' ', [
+            $haystack = $toLower(implode(' ', [
                 $r->codigo_qu ?? '',
                 $r->codigos_kh ?? '',
                 $r->alias ?? '',

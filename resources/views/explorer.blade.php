@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Analizador Etnohistórico del Corpus Quipu — Hackatón 2026</title>
+  <link rel="icon" type="image/jpeg" href="{{ asset('images/quipu-icon.jpg') }}" />
+  <link rel="apple-touch-icon" href="{{ asset('images/quipu-icon.jpg') }}" />
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <style>
     :root {
@@ -62,6 +64,16 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
     }
     header h1 { margin: 0; font-size: clamp(1.05rem, 2vw, 1.28rem); letter-spacing: -0.01em; }
     .header-sub { font-size: 0.82rem; color: var(--muted); }
@@ -710,9 +722,12 @@
 <body>
   <header>
     <div class="top-inner header-inner">
-      <div>
-        <h1>Analizador Etnohistórico del Corpus Quipu</h1>
-        <div class="header-sub">Hackatón Global del Quipu 2026 · Corpus OKR 2.1.0 &amp; Modelo Huánuco (QU10001)</div>
+      <div class="brand-wrap">
+        <img src="{{ asset('images/quipu-icon.jpg') }}" alt="Ícono del Analizador Quipu" class="brand-icon" width="44" height="44" />
+        <div>
+          <h1>Analizador Etnohistórico del Corpus Quipu</h1>
+          <div class="header-sub">Hackatón Global del Quipu 2026 · Corpus OKR 2.1.0 &amp; Modelo Huánuco (QU10001)</div>
+        </div>
       </div>
       <div class="header-actions">
         <span class="badge">NULL ≠ 0 · Validación Determinista</span>
@@ -1491,7 +1506,13 @@ LIMIT 8;</textarea>
       try {
         const res = await fetch(`${API_BASE}/quipus?q=${encodeURIComponent(q)}&minCords=${minCords}`, {
           signal: quipuAbortController.signal,
+          headers: { Accept: 'application/json' },
         });
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          const text = await res.text();
+          throw new Error(`HTTP ${res.status}${text.trim().startsWith('<') ? ' (respuesta HTML del servidor)' : ''}`);
+        }
         const data = await res.json();
         allQuipus = data.items;
         document.getElementById('listCount').textContent = `${data.total} quipus encontrados`;

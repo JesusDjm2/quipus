@@ -88,6 +88,15 @@ class QuipuExplorerTest extends TestCase
             ->assertJsonPath('total', 1);
     }
 
+    public function test_quipus_endpoint_returns_filtered_list(): void
+    {
+        $response = $this->getJson('/api/quipus?q=&minCords=0');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure(['total', 'items'])
+            ->assertJsonPath('total', 600);
+    }
+
     public function test_analysis_export_streams_csv(): void
     {
         $response = $this->get('/api/analysis/export?minScore=55');
