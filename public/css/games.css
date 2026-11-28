@@ -1,0 +1,120 @@
+/*
+ * Laboratorio Lúdico (3 mini-juegos).
+ * Analizador Etnohistórico del Corpus Quipu — Hackatón Global del Quipu 2026
+ */
+
+/* Laboratorio Lúdico (3 mini-juegos) */
+.games-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.games-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+}
+.game-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.game-card h3 { margin: 0; font-size: 1rem; }
+.game-sub { font-size: 0.82rem; color: var(--muted); }
+.knot-stage {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 180px;
+}
+.knot-legend { font-size: 0.78rem; color: var(--muted); display: grid; gap: 6px; }
+.dual-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.dual-choice-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, transform 0.16s;
+}
+.dual-choice-btn:hover { border-color: var(--accent); background: #fff; transform: translateY(-1px); }
+.dual-choice-btn.correct { border-color: #2f7d4d; background: #edf7f1; }
+.dual-choice-btn.wrong { border-color: #b5473c; background: #fdf0ee; }
+.mini-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 54px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.mini-bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px 2px 0 0;
+}
+.split-stage {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 112px;
+  padding: 10px 8px 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.split-cord {
+  flex: 1;
+  min-width: 7px;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+  position: relative;
+  border-right: 2px solid transparent;
+  transition: border-color 0.14s, transform 0.14s;
+}
+.split-cord:hover { border-right-color: var(--accent); transform: translateY(-2px); }
+.split-cord.user-cut { border-right: 3px dashed var(--estatal); }
+.split-cord.opt-cut { border-right: 3px solid var(--accent); }
+.split-cord-fill {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  min-height: 6px;
+}
+.game-feedback {
+  font-size: 0.84rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+.game-feedback.ok { background: #edf7f1; border-color: #9bd0ae; color: #1f5c37; }
+.game-feedback.bad { background: #fdf0ee; border-color: #e6b3ad; color: #8c2f25; }

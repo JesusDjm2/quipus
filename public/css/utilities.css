@@ -1,0 +1,75 @@
+/*
+ * Clases de utilidad del HTML de explorer.blade.php.
+ * Sustituyen a los antiguos atributos style="" en línea y llevan !important para
+ * conservar su misma prioridad. Se cargan después del resto de hojas.
+ * Analizador Etnohistórico del Corpus Quipu — Hackatón Global del Quipu 2026
+ */
+
+/* Color y fondo */
+.text-muted { color: var(--muted) !important; }
+.text-estatal { color: var(--estatal) !important; }
+.bg-alt { background: var(--surface-alt) !important; }
+.bg-estatal-soft { background: var(--estatal-soft) !important; }
+
+/* Tipografía */
+.fs-078 { font-size: 0.78rem !important; }
+.fs-080 { font-size: 0.8rem !important; }
+.fs-082 { font-size: 0.82rem !important; }
+.fs-084 { font-size: 0.84rem !important; }
+.fs-085 { font-size: 0.85rem !important; }
+.fs-088 { font-size: 0.88rem !important; }
+.fw-600 { font-weight: 600 !important; }
+
+/* Display y flex/grid */
+.flex { display: flex !important; }
+.grid { display: grid !important; }
+.inline-block { display: inline-block !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.items-center { align-items: center !important; }
+.justify-between { justify-content: space-between !important; }
+.justify-start { justify-content: flex-start !important; }
+.shrink-0 { flex-shrink: 0 !important; }
+.gap-8 { gap: 8px !important; }
+.gap-10 { gap: 10px !important; }
+.gap-12 { gap: 12px !important; }
+.grid-auto-240 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important; }
+.col-span-full { grid-column: 1 / -1 !important; }
+
+/* Márgenes (m-0 va antes que mt-/mb- para que estos ganen al combinarse) */
+.m-0 { margin: 0 !important; }
+.my-10 { margin: 10px 0 !important; }
+.my-6-8 { margin: 6px 0 8px !important; }
+.mt-0 { margin-top: 0 !important; }
+.mt-10 { margin-top: 10px !important; }
+.mt-12 { margin-top: 12px !important; }
+.mt-14 { margin-top: 14px !important; }
+.mt-16 { margin-top: 16px !important; }
+.mb-6 { margin-bottom: 6px !important; }
+.mb-8 { margin-bottom: 8px !important; }
+.mb-10 { margin-bottom: 10px !important; }
+.mb-12 { margin-bottom: 12px !important; }
+.mb-14 { margin-bottom: 14px !important; }
+.mb-18 { margin-bottom: 18px !important; }
+
+/* Relleno, tamaño y desplazamiento */
+.p-10 { padding: 10px !important; }
+.p-12-14 { padding: 12px 14px !important; }
+.w-full { width: 100% !important; }
+.w-74 { width: 74px !important; }
+.w-120 { width: 120px !important; }
+.w-130 { width: 130px !important; }
+.maxw-320 { max-width: 320px !important; }
+.overflow-auto { overflow: auto !important; }
+.mh-38vh { max-height: 38vh !important; }
+.mh-42vh { max-height: 42vh !important; }
+.mh-46vh { max-height: 46vh !important; }
+.mh-48vh { max-height: 48vh !important; }
+
+/* Bordes */
+.border { border: 1px solid var(--border) !important; }
+.border-estatal-soft { border-color: rgba(31, 92, 110, 0.22) !important; }
+.rounded-8 { border-radius: 8px !important; }
+.rounded-10 { border-radius: 10px !important; }
+
+/* .hidden debe seguir ganando a .flex/.grid (ambas con !important): va al final */
+.hidden { display: none !important; }

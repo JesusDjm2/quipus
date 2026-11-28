@@ -72,7 +72,10 @@ Basado en la visita de 1549 (servicios chupaychos al Inca):
   - `POST /api/sql` (protegido con CSRF)
   - `GET /api/analysis/overview?minScore=55`
   - `GET /api/analysis/permutation/{codigoQu}?iterations=200`
-- `resources/views/explorer.blade.php`: interfaz única con 6 pestañas (*Corpus*, *Reto Huánuco Niveles 1-3*, *Modelo Huánuco QU10001*, *Consultas de Ejemplo*, *Consola SQL Visual* y *Glosario de Códigos*).
+- Estilos y scripts como archivos estáticos en `public/` (sin paso de compilación; con `?v=` automático por la directiva `@versioned` de `AppServiceProvider`):
+  - CSS: `public/css/app.css`, `andean-background.css`, `games.css` y `utilities.css` (clases de utilidad que sustituyen a los antiguos `style=""`).
+  - JS (scripts clásicos que comparten ámbito global y se cargan en este orden): `public/js/app.js`, `andean-background.js`, `games.js` y `main.js` (arranque).
+- `resources/views/explorer.blade.php`: HTML limpio de la interfaz única con 6 pestañas (*Corpus*, *Reto Huánuco Niveles 1-3*, *Modelo Huánuco QU10001*, *Consultas de Ejemplo*, *Consola SQL Visual* y *Glosario de Códigos*).
 
 ---
 
