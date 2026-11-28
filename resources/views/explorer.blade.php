@@ -736,8 +736,8 @@
       left: 0;
       pointer-events: none;
       color: #7c674f;
-      opacity: 0.28;
-      transition: opacity 0.25s ease, color 0.25s ease, filter 0.25s ease;
+      opacity: 0.22;
+      transition: opacity 0.35s ease, color 0.35s ease;
       will-change: transform, opacity;
       user-select: none;
     }
@@ -745,8 +745,7 @@
     .andean-icon.c2 { color: #1f5c6e; }
     .andean-icon.c3 { color: #8c5a1a; }
     .andean-icon.active {
-      opacity: 0.78;
-      filter: drop-shadow(0 4px 10px rgba(30, 28, 24, 0.16));
+      opacity: 0.48;
     }
     @media (prefers-reduced-motion: reduce) {
       .andean-icon { transition: none; }
@@ -2400,22 +2399,22 @@ LIMIT 8;</textarea>
 
       const motifs = [
         // Chakana (Cruz Andina)
-        `<svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 4h12v8h6v6h8v12h-8v6h-6v8H18v-8h-6v-6H4V18h8v-6h6V4z"/><circle cx="24" cy="24" r="4"/></svg>`,
+        `<svg viewBox="0 0 48 48" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 4h12v8h6v6h8v12h-8v6h-6v8H18v-8h-6v-6H4V18h8v-6h6V4z"/><circle cx="24" cy="24" r="4"/></svg>`,
         // Quipu colgante con nudos
-        `<svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 10h36"/><path d="M14 10v24"/><circle cx="14" cy="20" r="2.4" fill="currentColor"/><path d="M24 10v30"/><rect x="22" y="22" width="4" height="7" rx="1.5"/><path d="M34 10v20"/><circle cx="34" cy="18" r="2.2" fill="currentColor"/><circle cx="34" cy="24" r="2.2" fill="currentColor"/></svg>`,
+        `<svg viewBox="0 0 48 48" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 10h36"/><path d="M14 10v24"/><circle cx="14" cy="20" r="2.4" fill="currentColor"/><path d="M24 10v30"/><rect x="22" y="22" width="4" height="7" rx="1.5"/><path d="M34 10v20"/><circle cx="34" cy="18" r="2.2" fill="currentColor"/><circle cx="34" cy="24" r="2.2" fill="currentColor"/></svg>`,
         // Nudo en ocho (E)
-        `<svg viewBox="0 0 48 48" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M24 4v10m0 20v10"/><path d="M24 14c5 0 7 4 0 10c-7 6-5 10 0 10s7-4 0-10c-7-6-5-10 0-10z"/></svg>`,
+        `<svg viewBox="0 0 48 48" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M24 4v10m0 20v10"/><path d="M24 14c5 0 7 4 0 10c-7 6-5 10 0 10s7-4 0-10c-7-6-5-10 0-10z"/></svg>`,
         // Tokapu escalonado
-        `<svg viewBox="0 0 48 48" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="8" y="8" width="32" height="32" rx="3"/><path d="M14 30h6v-6h6v-6h8"/><circle cx="24" cy="24" r="2.2" fill="currentColor"/></svg>`,
+        `<svg viewBox="0 0 48 48" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="8" y="8" width="32" height="32" rx="3"/><path d="M14 30h6v-6h6v-6h8"/><circle cx="24" cy="24" r="2.2" fill="currentColor"/></svg>`,
         // Inti geométrico
-        `<svg viewBox="0 0 48 48" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></svg>`,
+        `<svg viewBox="0 0 48 48" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></svg>`,
         // Apu / Montaña escalonada
-        `<svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 38L16 14l8 12 8-16 12 28H4z"/><path d="M16 14l4 8h-8l4-8z"/></svg>`,
+        `<svg viewBox="0 0 48 48" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 38L16 14l8 12 8-16 12 28H4z"/><path d="M16 14l4 8h-8l4-8z"/></svg>`,
         // Nudo largo (L)
-        `<svg viewBox="0 0 48 48" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M24 4v10m0 20v10"/><rect x="18" y="14" width="12" height="20" rx="5"/><path d="M18 20h12M18 25h12M18 30h12"/></svg>`,
+        `<svg viewBox="0 0 48 48" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M24 4v10m0 20v10"/><rect x="18" y="14" width="12" height="20" rx="5"/><path d="M18 20h12M18 25h12M18 30h12"/></svg>`,
       ];
 
-      const COUNT = 42;
+      const COUNT = 49;
       const colorClasses = ['c1', 'c2', 'c3'];
       const items = [];
       const vw = () => window.innerWidth;
@@ -2429,13 +2428,13 @@ LIMIT 8;</textarea>
 
       const els = Array.from(container.querySelectorAll('.andean-icon'));
       els.forEach((el, idx) => {
-        // Distribución uniforme en rejilla con ligero jitter para cubrir toda la pantalla
+        // Distribución uniforme 7x7 con ligero jitter para cubrir toda la pantalla
         const cols = 7;
-        const rows = 6;
+        const rows = 7;
         const col = idx % cols;
         const row = Math.floor(idx / cols);
-        const homePctX = ((col + 0.5) / cols) + (Math.sin(idx * 3.1) * 0.05);
-        const homePctY = ((row + 0.5) / rows) + (Math.cos(idx * 2.7) * 0.05);
+        const homePctX = ((col + 0.5) / cols) + (Math.sin(idx * 3.1) * 0.045);
+        const homePctY = ((row + 0.5) / rows) + (Math.cos(idx * 2.7) * 0.045);
         const x = homePctX * vw();
         const y = homePctY * vh();
         items.push({
@@ -2447,11 +2446,9 @@ LIMIT 8;</textarea>
           vx: 0,
           vy: 0,
           phase: idx * 0.85,
-          floatSpeed: 0.012 + (idx % 5) * 0.003,
-          orbitAngle: (idx / 12) * Math.PI * 2,
-          orbitRadius: 46 + (idx % 3) * 18,
+          floatSpeed: 0.008 + (idx % 5) * 0.002,
           rot: 0,
-          scale: 0.85 + (idx % 4) * 0.12,
+          scale: 0.88 + (idx % 3) * 0.08,
         });
       });
 
@@ -2473,7 +2470,7 @@ LIMIT 8;</textarea>
         clearTimeout(idleTimer);
         idleTimer = setTimeout(() => {
           if (mouse.active) mouse.isIdle = true;
-        }, 420);
+        }, 550);
       }, { passive: true });
 
       window.addEventListener('pointerleave', () => {
@@ -2488,7 +2485,7 @@ LIMIT 8;</textarea>
         const w = vw();
         const h = vh();
 
-        // Si el mouse está quieto, elegimos los 12 íconos más cercanos para unirlos en órbita
+        // Si el mouse está quieto, reunimos suavemente los 10 íconos más cercanos en órbita
         let orbitSet = null;
         if (mouse.active && mouse.isIdle) {
           const ranked = items
@@ -2497,51 +2494,51 @@ LIMIT 8;</textarea>
               d2: (it.x - mouse.x) ** 2 + (it.y - mouse.y) ** 2,
             }))
             .sort((a, b) => a.d2 - b.d2)
-            .slice(0, 12);
+            .slice(0, 10);
           orbitSet = new Map();
           ranked.forEach((r, slot) => orbitSet.set(r.idx, slot));
         }
 
         items.forEach((it, idx) => {
-          const homeX = it.homePctX * w + Math.sin(tick * it.floatSpeed + it.phase) * 16;
-          const homeY = it.homePctY * h + Math.cos(tick * it.floatSpeed * 0.9 + it.phase) * 14;
+          const homeX = it.homePctX * w + Math.sin(tick * it.floatSpeed + it.phase) * 10;
+          const homeY = it.homePctY * h + Math.cos(tick * it.floatSpeed * 0.9 + it.phase) * 9;
 
           let targetX = homeX;
           let targetY = homeY;
-          let targetScale = 0.85 + (idx % 4) * 0.1;
+          let targetScale = 0.88 + (idx % 3) * 0.08;
           let isNear = false;
 
           if (orbitSet && orbitSet.has(idx)) {
             const slot = orbitSet.get(idx);
-            const ringAngle = (slot / 12) * Math.PI * 2 + tick * 0.022;
-            const ringRadius = 52 + (slot % 2) * 20;
-            targetX = mouse.x + Math.cos(ringAngle) * ringRadius - 13;
-            targetY = mouse.y + Math.sin(ringAngle) * ringRadius - 13;
-            targetScale = 1.24;
+            const ringAngle = (slot / 10) * Math.PI * 2 + tick * 0.011;
+            const ringRadius = 64 + (slot % 2) * 20;
+            targetX = mouse.x + Math.cos(ringAngle) * ringRadius - 9;
+            targetY = mouse.y + Math.sin(ringAngle) * ringRadius - 9;
+            targetScale = 1.08;
             isNear = true;
           } else if (mouse.active) {
             const dx = mouse.x - it.x;
             const dy = mouse.y - it.y;
             const dist = Math.hypot(dx, dy);
-            if (dist < 260) {
-              const pull = (1 - dist / 260) * 0.58;
+            if (dist < 190) {
+              const pull = (1 - dist / 190) * 0.28;
               targetX = it.x + dx * pull;
               targetY = it.y + dy * pull;
-              targetScale = 1.15;
+              targetScale = 1.04;
               isNear = true;
             }
           }
 
-          // Física de resorte (Hooke's Law + amortiguación)
-          const k = isNear ? 0.075 : 0.035;
-          const friction = isNear ? 0.82 : 0.86;
+          // Física de resorte suave (baja intensidad, sin movimientos bruscos)
+          const k = isNear ? 0.032 : 0.02;
+          const friction = 0.89;
           it.vx = (it.vx + (targetX - it.x) * k) * friction;
           it.vy = (it.vy + (targetY - it.y) * k) * friction;
           it.x += it.vx;
           it.y += it.vy;
 
-          it.scale += (targetScale - it.scale) * 0.12;
-          const rot = Math.sin(tick * 0.02 + it.phase) * 14 + it.vx * 1.4;
+          it.scale += (targetScale - it.scale) * 0.08;
+          const rot = Math.sin(tick * 0.012 + it.phase) * 8 + it.vx * 0.4;
 
           it.el.classList.toggle('active', isNear);
           it.el.style.transform = `translate3d(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${it.scale.toFixed(2)})`;
