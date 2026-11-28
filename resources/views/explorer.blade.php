@@ -717,9 +717,164 @@
       border: 1px solid var(--border);
       display: block;
     }
+
+    /* Capa ambiental andina / quipu detrás de toda la interfaz */
+    header, .stats-wrap { position: relative; z-index: 1; }
+    .app-shell { position: relative; z-index: 1; pointer-events: none; }
+    .sidebar, .app-shell > main { pointer-events: auto; }
+    dialog { z-index: 20; }
+    .andean-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .andean-icon {
+      position: absolute;
+      pointer-events: auto;
+      color: #8c7b65;
+      opacity: 0.14;
+      cursor: default;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, color 0.28s ease, filter 0.28s ease;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+    .andean-icon:hover {
+      opacity: 0.62;
+      color: var(--accent);
+      transform: translateY(-7px) scale(1.24) rotate(8deg);
+      filter: drop-shadow(0 6px 14px rgba(140, 59, 43, 0.22));
+    }
+    .andean-icon.alt:hover {
+      color: var(--estatal);
+      transform: translateY(-7px) scale(1.24) rotate(-8deg);
+      filter: drop-shadow(0 6px 14px rgba(31, 92, 110, 0.22));
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .andean-icon { transition: opacity 0.2s ease, color 0.2s ease; }
+      .andean-icon:hover, .andean-icon.alt:hover { transform: none; }
+    }
+
+    /* Laboratorio Lúdico (3 mini-juegos) */
+    .games-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .games-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .game-card h3 { margin: 0; font-size: 1rem; }
+    .game-sub { font-size: 0.82rem; color: var(--muted); }
+    .knot-stage {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 180px;
+    }
+    .knot-legend { font-size: 0.78rem; color: var(--muted); display: grid; gap: 6px; }
+    .dual-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .dual-choice-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.16s, background 0.16s, transform 0.16s;
+    }
+    .dual-choice-btn:hover { border-color: var(--accent); background: #fff; transform: translateY(-1px); }
+    .dual-choice-btn.correct { border-color: #2f7d4d; background: #edf7f1; }
+    .dual-choice-btn.wrong { border-color: #b5473c; background: #fdf0ee; }
+    .mini-strip {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 54px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .mini-bar {
+      flex: 1;
+      min-width: 2px;
+      border-radius: 2px 2px 0 0;
+    }
+    .split-stage {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 112px;
+      padding: 10px 8px 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .split-cord {
+      flex: 1;
+      min-width: 7px;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+      position: relative;
+      border-right: 2px solid transparent;
+      transition: border-color 0.14s, transform 0.14s;
+    }
+    .split-cord:hover { border-right-color: var(--accent); transform: translateY(-2px); }
+    .split-cord.user-cut { border-right: 3px dashed var(--estatal); }
+    .split-cord.opt-cut { border-right: 3px solid var(--accent); }
+    .split-cord-fill {
+      width: 100%;
+      border-radius: 3px 3px 0 0;
+      min-height: 6px;
+    }
+    .game-feedback {
+      font-size: 0.84rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .game-feedback.ok { background: #edf7f1; border-color: #9bd0ae; color: #1f5c37; }
+    .game-feedback.bad { background: #fdf0ee; border-color: #e6b3ad; color: #8c2f25; }
   </style>
 </head>
 <body>
+  <div id="andeanBg" class="andean-bg" aria-hidden="true"></div>
   <header>
     <div class="top-inner header-inner">
       <div class="brand-wrap">
@@ -759,6 +914,10 @@
       <button class="nav-item" role="tab" aria-selected="false" aria-controls="tab-glossary" data-tab="glossary">
         <span class="nav-title">4. Glosario General</span>
         <span class="nav-sub">Términos, códigos y colores Ascher</span>
+      </button>
+      <button class="nav-item" role="tab" aria-selected="false" aria-controls="tab-games" data-tab="games">
+        <span class="nav-title">5. Juegos Quipu</span>
+        <span class="nav-sub">Nudos, Azar vs Diseño y Corte 50/50</span>
       </button>
       <div class="sidebar-footer">
         <button id="openSqlAuditShortcut" type="button" class="btn-sm" aria-haspopup="dialog" style="width:100%;justify-content:flex-start;">Auditoría SQL (Solo lectura)</button>
@@ -931,6 +1090,72 @@
         <div id="glossaryContent"></div>
       </div>
 
+    </section>
+
+    <section id="tab-games" class="hidden">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="games-hud">
+          <div>
+            <h2 style="margin:0;">Laboratorio Lúdico Quipucamayoc</h2>
+            <div class="game-sub">Aprende jugando con datos reales del corpus: decodifica nudos decimales, distingue azar de diseño y encuentra el corte dual 50/50.</div>
+          </div>
+          <div class="games-stats">
+            <span class="badge tabular" id="gameScoreBadge">Puntos: 0</span>
+            <span class="badge tabular" id="gameStreakBadge" style="background:var(--estatal-soft);color:var(--estatal);border-color:rgba(31,92,110,0.22);">Racha: 0</span>
+            <button type="button" class="btn-sm" id="resetGameStatsBtn">Reiniciar marcador</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="games-grid">
+        <!-- Juego 1: Descifra el Nudo -->
+        <article class="game-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h3>1. Descifra el Nudo</h3>
+            <button type="button" class="btn-sm" id="nextKnotGameBtn">Nueva cuerda</button>
+          </div>
+          <div class="game-sub" id="knotGameMeta">Cargando cuerda real del corpus...</div>
+          <div class="knot-stage">
+            <div id="knotSvgBox" style="flex-shrink:0;"></div>
+            <div class="knot-legend">
+              <div><strong>Lectura de arriba a abajo:</strong></div>
+              <div>• <code>S</code> Nudo simple (decenas, centenas, miles)</div>
+              <div>• <code>L</code> Nudo largo con vueltas (unidades 2–9)</div>
+              <div>• <code>E</code> Nudo en ocho (unidad 1)</div>
+              <div>• Espacio vacío = <code>0</code> en esa posición</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="knotGuessInput" type="number" min="1" max="9999" placeholder="¿Qué número es?" />
+            <button type="button" class="btn-primary" id="checkKnotBtn">Comprobar</button>
+          </div>
+          <div id="knotFeedback" class="game-feedback hidden"></div>
+        </article>
+
+        <!-- Juego 2: ¿Azar o Diseño? -->
+        <article class="game-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h3>2. ¿Azar o Diseño? (Nivel 3)</h3>
+            <button type="button" class="btn-sm" id="nextAzarGameBtn">Otro reto</button>
+          </div>
+          <div class="game-sub" id="azarGameMeta">Una tira es un quipu real del ranking; la otra es una permutación mezclada al azar. ¿Cuál es el auténtico?</div>
+          <div id="azarChoices" class="dual-choice-grid"></div>
+          <div id="azarFeedback" class="game-feedback hidden"></div>
+        </article>
+
+        <!-- Juego 3: Encuentra el Corte Dual 50/50 -->
+        <article class="game-card" style="grid-column: 1 / -1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h3>3. Encuentra el Corte Dual 50/50 (Bloque A | Bloque B)</h3>
+              <div class="game-sub" id="splitGameMeta">Haz clic en la cuerda donde crees que el quipu se divide mejor en dos mitades balanceadas.</div>
+            </div>
+            <button type="button" class="btn-sm" id="nextSplitGameBtn">Otro quipu</button>
+          </div>
+          <div id="splitStage" class="split-stage"></div>
+          <div id="splitFeedback" class="game-feedback hidden"></div>
+        </article>
+      </div>
     </section>
     </main>
   </div>
@@ -1185,7 +1410,8 @@ LIMIT 8;</textarea>
     }
 
     let challengeLoaded = false;
-    const TAB_IDS = ['challenge', 'corpus', 'huanuco', 'glossary'];
+    let gamesLoaded = false;
+    const TAB_IDS = ['challenge', 'corpus', 'huanuco', 'glossary', 'games'];
 
     function switchTab(tabId, updateUrl = true) {
       // Enlaces antiguos (?tab=sql / ?tab=queries): la auditoría ahora es un modal.
@@ -1213,6 +1439,10 @@ LIMIT 8;</textarea>
       if (tabId === 'challenge' && !challengeLoaded) {
         challengeLoaded = true;
         loadChallengeAnalysis();
+      }
+      if (tabId === 'games' && !gamesLoaded) {
+        gamesLoaded = true;
+        initGamesTab();
       }
     }
 
@@ -2168,6 +2398,311 @@ LIMIT 8;</textarea>
       debouncedLoadQuipus();
     });
 
+    function initAndeanBackground() {
+      const container = document.getElementById('andeanBg');
+      if (!container) return;
+
+      const motifs = [
+        // Chakana (Cruz Andina)
+        `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 4h12v8h6v6h8v12h-8v6h-6v8H18v-8h-6v-6H4V18h8v-6h6V4z"/><circle cx="24" cy="24" r="4"/></svg>`,
+        // Quipu colgante con nudos
+        `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 10h36"/><path d="M14 10v24"/><circle cx="14" cy="20" r="2.2" fill="currentColor"/><path d="M24 10v30"/><rect x="22" y="22" width="4" height="7" rx="1.5"/><path d="M34 10v20"/><circle cx="34" cy="18" r="2" fill="currentColor"/><circle cx="34" cy="24" r="2" fill="currentColor"/></svg>`,
+        // Nudo en ocho (E)
+        `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M24 4v10m0 20v10"/><path d="M24 14c5 0 7 4 0 10c-7 6-5 10 0 10s7-4 0-10c-7-6-5-10 0-10z"/></svg>`,
+        // Tokapu escalonado
+        `<svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="32" height="32" rx="3"/><path d="M14 30h6v-6h6v-6h8"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg>`,
+        // Inti geométrico
+        `<svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></svg>`,
+        // Apu / Montaña escalonada
+        `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 38L16 14l8 12 8-16 12 28H4z"/><path d="M16 14l4 8h-8l4-8z"/></svg>`,
+      ];
+
+      const spots = [
+        { x: 2, y: 12 }, { x: 94, y: 14 }, { x: 3, y: 30 }, { x: 95, y: 32 },
+        { x: 2, y: 50 }, { x: 94, y: 52 }, { x: 3, y: 70 }, { x: 95, y: 72 },
+        { x: 2, y: 88 }, { x: 94, y: 88 }, { x: 14, y: 8 }, { x: 84, y: 8 },
+        { x: 16, y: 92 }, { x: 82, y: 92 }, { x: 22, y: 42 }, { x: 76, y: 44 },
+        { x: 24, y: 66 }, { x: 74, y: 68 }, { x: 48, y: 93 }, { x: 50, y: 6 },
+      ];
+
+      container.innerHTML = spots.map((pos, idx) => {
+        const svg = motifs[idx % motifs.length];
+        const alt = idx % 2 === 1 ? ' alt' : '';
+        const rot = ((idx * 17) % 24) - 12;
+        return `<span class="andean-icon${alt}" style="left:${pos.x}%;top:${pos.y}%;transform:rotate(${rot}deg);">${svg}</span>`;
+      }).join('');
+    }
+
+    // --- Laboratorio Lúdico (3 mini-juegos) ---
+    const GAME_STORAGE_KEY = 'quipu_game_stats_v1';
+    let gameStats = { score: 0, streak: 0 };
+    try {
+      const saved = JSON.parse(localStorage.getItem(GAME_STORAGE_KEY) || 'null');
+      if (saved && typeof saved.score === 'number' && typeof saved.streak === 'number') {
+        gameStats = saved;
+      }
+    } catch (_) {}
+
+    function updateGameHud() {
+      const sEl = document.getElementById('gameScoreBadge');
+      const rEl = document.getElementById('gameStreakBadge');
+      if (sEl) sEl.textContent = `Puntos: ${gameStats.score}`;
+      if (rEl) rEl.textContent = `Racha: ${gameStats.streak}`;
+      try { localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify(gameStats)); } catch (_) {}
+    }
+
+    function recordGameResult(won, points = 10) {
+      if (won) {
+        gameStats.score += points;
+        gameStats.streak += 1;
+      } else {
+        gameStats.streak = 0;
+      }
+      updateGameHud();
+    }
+
+    let knotTargetValue = null;
+    let knotAnswered = false;
+    let azarRealChoice = null;
+    let azarAnswered = false;
+    let azarCurrentQu = null;
+    let splitGameData = null;
+    let splitAnswered = false;
+
+    function renderKnotCordSvg(value, colorCode) {
+      const str = String(value).padStart(4, '0');
+      const digits = str.split('').map(Number);
+      const firstNonZero = digits.findIndex((d) => d > 0);
+      const activeDigits = digits.slice(firstNonZero === -1 ? 3 : firstNonZero);
+      const labels = ['U', 'D', 'C', 'M'];
+      const cordColor = getCssColor(colorCode);
+
+      const height = 36 + activeDigits.length * 38;
+      let y = 26;
+      const parts = [
+        `<line x1="36" y1="8" x2="36" y2="${height - 8}" stroke="${cordColor}" stroke-width="5" stroke-linecap="round"/>`,
+      ];
+
+      activeDigits.forEach((d, idx) => {
+        const powerIdx = activeDigits.length - 1 - idx;
+        const label = labels[powerIdx] || '';
+        parts.push(`<text x="6" y="${y + 4}" font-size="10" fill="#5f594e" font-family="monospace">${label}</text>`);
+        if (d === 0) {
+          parts.push(`<circle cx="36" cy="${y}" r="2" fill="none" stroke="#b8ae9e" stroke-dasharray="2 2"/>`);
+        } else if (powerIdx === 0 && d === 1) {
+          parts.push(`<path d="M36 ${y-7}c5 0 6 4 0 7c-6 3-5 7 0 7s6-4 0-7c-6-3-5-7 0-7z" fill="#fff" stroke="#1e1c18" stroke-width="1.8"/>`);
+          parts.push(`<text x="50" y="${y + 4}" font-size="10" fill="#1e1c18" font-weight="600">E</text>`);
+        } else if (powerIdx === 0 && d >= 2) {
+          parts.push(`<rect x="29" y="${y - 9}" width="14" height="18" rx="4" fill="${cordColor}" stroke="#1e1c18" stroke-width="1.6"/>`);
+          parts.push(`<text x="36" y="${y + 3}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">${d}</text>`);
+          parts.push(`<text x="50" y="${y + 4}" font-size="10" fill="#1e1c18" font-weight="600">L(${d})</text>`);
+        } else {
+          const count = Math.min(d, 9);
+          for (let k = 0; k < count; k++) {
+            const ky = y - ((count - 1) * 3) / 2 + k * 3;
+            parts.push(`<ellipse cx="36" cy="${ky}" rx="6" ry="1.8" fill="#1e1c18"/>`);
+          }
+          parts.push(`<text x="50" y="${y + 4}" font-size="10" fill="#1e1c18" font-weight="600">S×${d}</text>`);
+        }
+        y += 38;
+      });
+
+      return `<svg viewBox="0 0 88 ${height}" width="88" height="${height}" aria-label="Cuerda con nudos">${parts.join('')}</svg>`;
+    }
+
+    async function getPoolQuipus() {
+      const candidates = allQuipus.filter((q) => Number(q.con_valor) >= 8 && Number(q.cuerdas_colgantes) >= 8);
+      if (candidates.length) return candidates;
+      const res = await fetch(`${API_BASE}/quipus?q=&minCords=8`);
+      const data = await res.json();
+      return (data.items || []).filter((q) => Number(q.con_valor) >= 8);
+    }
+
+    async function loadKnotGame() {
+      const meta = document.getElementById('knotGameMeta');
+      const box = document.getElementById('knotSvgBox');
+      const fb = document.getElementById('knotFeedback');
+      const input = document.getElementById('knotGuessInput');
+      if (!meta || !box) return;
+      knotAnswered = false;
+      fb.className = 'game-feedback hidden';
+      input.value = '';
+      meta.textContent = 'Buscando cuerda real en el corpus...';
+
+      try {
+        const pool = await getPoolQuipus();
+        const pick = pool[Math.floor(Math.random() * Math.min(pool.length, 80))];
+        const res = await fetch(`${API_BASE}/quipu/${encodeURIComponent(pick.codigo_qu)}`);
+        const data = await res.json();
+        const validCords = (data.cords || []).filter((c) => c.valor !== null && Number(c.valor) >= 1 && Number(c.valor) <= 9999 && Number.isInteger(Number(c.valor)));
+        const cord = validCords[Math.floor(Math.random() * validCords.length)] || { valor: 142, color: 'W', posicion: 1 };
+        knotTargetValue = Number(cord.valor);
+        meta.innerHTML = `Cuerda real de <strong>${escapeHtml(pick.codigo_qu)}</strong> · Posición ${cord.posicion ?? '—'} · Color <code>${escapeHtml(cord.color || 'N/A')}</code>`;
+        box.innerHTML = renderKnotCordSvg(knotTargetValue, cord.color || 'W');
+      } catch (e) {
+        knotTargetValue = 235;
+        meta.textContent = 'Cuerda de práctica (corpus offline)';
+        box.innerHTML = renderKnotCordSvg(235, 'MB');
+      }
+    }
+
+    function checkKnotAnswer() {
+      if (knotTargetValue === null || knotAnswered) return;
+      const input = document.getElementById('knotGuessInput');
+      const fb = document.getElementById('knotFeedback');
+      const guess = Number(input.value);
+      if (!guess) return;
+      knotAnswered = true;
+      const won = guess === knotTargetValue;
+      recordGameResult(won, 15);
+      fb.className = `game-feedback ${won ? 'ok' : 'bad'}`;
+      fb.innerHTML = won
+        ? `¡Exacto! El valor registrado en el quipu es <strong>${knotTargetValue}</strong> (+15 pts).`
+        : `Casi: ingresaste <strong>${guess}</strong>, pero la cuerda vale <strong>${knotTargetValue}</strong>.`;
+    }
+
+    async function loadAzarGame() {
+      const meta = document.getElementById('azarGameMeta');
+      const choices = document.getElementById('azarChoices');
+      const fb = document.getElementById('azarFeedback');
+      if (!choices) return;
+      azarAnswered = false;
+      fb.className = 'game-feedback hidden';
+      choices.innerHTML = '<div class="game-sub">Preparando desafío Nivel 3...</div>';
+
+      try {
+        const ovRes = await fetch(`${API_BASE}/analysis/overview?minScore=60`);
+        const ov = await ovRes.json();
+        const pool = (ov.top5 && ov.top5.length) ? ov.top5 : (ov.compatible || []);
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        azarCurrentQu = pick.codigo_qu;
+        const qRes = await fetch(`${API_BASE}/quipu/${encodeURIComponent(pick.codigo_qu)}`);
+        const qData = await qRes.json();
+        const cords = (qData.cords || []).slice(0, 60);
+        const shuffled = [...cords];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const realIsA = Math.random() < 0.5;
+        azarRealChoice = realIsA ? 'A' : 'B';
+        const optA = realIsA ? cords : shuffled;
+        const optB = realIsA ? shuffled : cords;
+
+        const renderStrip = (arr) => {
+          const maxV = Math.max(1, ...arr.map((c) => Number(c.valor || 0)));
+          return `<div class="mini-strip">${arr.map((c) => {
+            const h = c.valor === null ? 10 : Math.max(14, Math.round((Number(c.valor) / maxV) * 100));
+            return `<span class="mini-bar" style="height:${h}%;background:${getCssColor(c.color)};opacity:${c.valor === null ? 0.35 : 0.95};"></span>`;
+          }).join('')}</div>`;
+        };
+
+        meta.innerHTML = `Comparando <strong>${escapeHtml(pick.codigo_qu)}</strong> (primeras ${cords.length} cuerdas) contra una permutación aleatoria. ¿Cuál conserva el diseño real?`;
+        choices.innerHTML = `
+          <button type="button" class="dual-choice-btn" data-opt="A" onclick="pickAzarOption('A')">
+            <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px;">Opción A</div>
+            ${renderStrip(optA)}
+          </button>
+          <button type="button" class="dual-choice-btn" data-opt="B" onclick="pickAzarOption('B')">
+            <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px;">Opción B</div>
+            ${renderStrip(optB)}
+          </button>
+        `;
+      } catch (e) {
+        choices.innerHTML = `<div class="game-feedback bad">No se pudo cargar el reto: ${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function pickAzarOption(opt) {
+      if (azarAnswered || !azarRealChoice) return;
+      azarAnswered = true;
+      const won = opt === azarRealChoice;
+      recordGameResult(won, 20);
+      document.querySelectorAll('#azarChoices .dual-choice-btn').forEach((btn) => {
+        const isReal = btn.dataset.opt === azarRealChoice;
+        btn.classList.add(isReal ? 'correct' : (btn.dataset.opt === opt ? 'wrong' : ''));
+      });
+      const fb = document.getElementById('azarFeedback');
+      fb.className = `game-feedback ${won ? 'ok' : 'bad'}`;
+      fb.innerHTML = won
+        ? `¡Buen ojo! La <strong>Opción ${azarRealChoice}</strong> es el quipu auténtico <strong>${escapeHtml(azarCurrentQu)}</strong> (+20 pts).`
+        : `Era la <strong>Opción ${azarRealChoice}</strong>. Fíjate cómo los bloques reales agrupan colores y magnitudes con menos ruido que la permutación.`;
+    }
+
+    async function loadSplitGame() {
+      const meta = document.getElementById('splitGameMeta');
+      const stage = document.getElementById('splitStage');
+      const fb = document.getElementById('splitFeedback');
+      if (!stage) return;
+      splitAnswered = false;
+      fb.className = 'game-feedback hidden';
+      stage.innerHTML = '<div class="game-sub">Cargando quipu evaluable...</div>';
+
+      try {
+        const pool = (await getPoolQuipus()).filter((q) => Number(q.cuerdas_colgantes) >= 12 && Number(q.cuerdas_colgantes) <= 65);
+        const pick = pool[Math.floor(Math.random() * Math.min(pool.length, 60))] || (await getPoolQuipus())[0];
+        const res = await fetch(`${API_BASE}/quipu/${encodeURIComponent(pick.codigo_qu)}`);
+        const data = await res.json();
+        const cords = data.cords || [];
+        splitGameData = { codigo_qu: pick.codigo_qu, cords, analysis: data.analysis };
+
+        const maxV = Math.max(1, ...cords.map((c) => Number(c.valor || 0)));
+        meta.innerHTML = `Quipu <strong>${escapeHtml(pick.codigo_qu)}</strong> (${cords.length} cuerdas) · Haz clic en la cuerda donde dividirías <strong>Bloque A | Bloque B</strong>.`;
+        stage.innerHTML = cords.map((c, idx) => {
+          const h = c.valor === null ? 10 : Math.max(12, Math.round((Number(c.valor) / maxV) * 90));
+          return `
+            <div class="split-cord" data-idx="${idx}" title="Cuerda #${idx + 1} · Valor: ${c.valor ?? 'NULL'} · Color: ${c.color || '—'}" onclick="pickSplitIndex(${idx})">
+              <div class="split-cord-fill" style="height:${h}%;background:${getCssColor(c.color)};opacity:${c.valor === null ? 0.35 : 0.95};"></div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        stage.innerHTML = `<div class="game-feedback bad">Error cargando quipu: ${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function pickSplitIndex(idx) {
+      if (splitAnswered || !splitGameData || !splitGameData.analysis) return;
+      splitAnswered = true;
+      const cords = splitGameData.cords;
+      const optIdx = Number(splitGameData.analysis.split_index ?? Math.floor(cords.length / 2));
+      const userCut = idx + 1;
+      const sumA = cords.slice(0, userCut).reduce((acc, c) => acc + Number(c.valor || 0), 0);
+      const total = cords.reduce((acc, c) => acc + Number(c.valor || 0), 0) || 1;
+      const pctA = ((sumA / total) * 100).toFixed(1);
+      const dist = Math.abs(userCut - optIdx);
+      const won = dist <= 4;
+      recordGameResult(won, dist <= 2 ? 25 : 15);
+
+      const els = document.querySelectorAll('#splitStage .split-cord');
+      if (els[idx]) els[idx].classList.add('user-cut');
+      if (els[Math.max(0, optIdx - 1)]) els[Math.max(0, optIdx - 1)].classList.add('opt-cut');
+
+      const fb = document.getElementById('splitFeedback');
+      fb.className = `game-feedback ${won ? 'ok' : 'bad'}`;
+      fb.innerHTML = `Tu corte en cuerda #${userCut} logra <strong>${pctA}%</strong> en Bloque A. El corte óptimo del algoritmo está en #${optIdx} (${splitGameData.analysis.ratio_a}% / ${(100 - splitGameData.analysis.ratio_a).toFixed(1)}%). Distancia: <strong>${dist}</strong> cuerdas.`;
+    }
+
+    function initGamesTab() {
+      updateGameHud();
+      loadKnotGame();
+      loadAzarGame();
+      loadSplitGame();
+    }
+
+    document.getElementById('nextKnotGameBtn')?.addEventListener('click', loadKnotGame);
+    document.getElementById('checkKnotBtn')?.addEventListener('click', checkKnotAnswer);
+    document.getElementById('knotGuessInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkKnotAnswer();
+    });
+    document.getElementById('nextAzarGameBtn')?.addEventListener('click', loadAzarGame);
+    document.getElementById('nextSplitGameBtn')?.addEventListener('click', loadSplitGame);
+    document.getElementById('resetGameStatsBtn')?.addEventListener('click', () => {
+      gameStats = { score: 0, streak: 0 };
+      updateGameHud();
+    });
+
+    initAndeanBackground();
     setupSqlConsole();
     init();
   </script>
