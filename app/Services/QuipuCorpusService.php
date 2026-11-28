@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CatalogoColor;
 use App\Models\ConsultaEjemplo;
 use App\Models\Quipu;
+use App\Support\QuipuCompatLayer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -20,7 +21,7 @@ class QuipuCorpusService
 
     public function getSummary(): array
     {
-        return Cache::remember('quipu:corpus:summary:v2', 3600, function (): array {
+        return Cache::remember(QuipuCompatLayer::cacheKey('quipu:corpus:summary:v2'), 3600, function (): array {
             $stats = DB::connection('quipu')->selectOne("
                 SELECT
                     (SELECT COUNT(*) FROM quipus) AS total_quipus,
@@ -51,7 +52,7 @@ class QuipuCorpusService
 
     public function listQuipus(string $search = '', int $minCords = 0): array
     {
-        $rows = Cache::remember('quipu:corpus:list:v1', 3600, static function (): array {
+        $rows = Cache::remember(QuipuCompatLayer::cacheKey('quipu:corpus:list:v1'), 3600, static function (): array {
             return DB::connection('quipu')->select("
                 SELECT
                     q.codigo_qu, q.codigos_kh, q.alias, q.museo, q.procedencia,

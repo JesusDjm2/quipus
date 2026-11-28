@@ -14,5 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // La API siempre responde JSON (también en errores), para que la interfaz
+        // muestre un mensaje legible en lugar de "Unexpected token '<'".
+        $exceptions->shouldRenderJsonWhen(
+            static fn ($request) => $request->is('api/*') || $request->expectsJson()
+        );
     })->create();

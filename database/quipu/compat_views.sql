@@ -23,6 +23,10 @@
 --   grupo_ordinal  = ORDINAL del cord_cluster; grupo_inicio_cm = START_POSITION
 --   nivel          = okr_level (1 colgante, 2+ subsidiarias, negativos = cuerdas superiores)
 
+-- Las tablas TEMP se guardan en memoria: en hosting compartido el directorio
+-- temporal de SQLite puede no ser escribible ("unable to open database file").
+PRAGMA temp_store = MEMORY;
+
 DROP VIEW IF EXISTS temp.reto_color_valor_posicion;
 DROP VIEW IF EXISTS temp.cuerdas;
 DROP VIEW IF EXISTS temp.fuentes_quipu;

@@ -46,9 +46,14 @@ return [
 
         'quipu' => [
             'driver' => 'sqlite',
-            // Base extensa del concurso (incluye subsidiarias y tablas OKR crudas).
-            // Para volver a la base anterior: QUIPU_DB_PATH=.../quipus_hackathon.sqlite
-            'database' => env('QUIPU_DB_PATH', storage_path('app/quipu/quipus_large.sqlite')),
+            // Prioridad: QUIPU_DB_PATH → base extensa (quipus_large.sqlite) si existe
+            // → base anterior (quipus_hackathon.sqlite). Así un servidor al que aún no
+            // se ha subido la base extensa sigue funcionando en lugar de caerse.
+            'database' => env('QUIPU_DB_PATH') ?: (
+                is_file(storage_path('app/quipu/quipus_large.sqlite'))
+                    ? storage_path('app/quipu/quipus_large.sqlite')
+                    : storage_path('app/quipu/quipus_hackathon.sqlite')
+            ),
             'prefix' => '',
             'foreign_key_constraints' => true,
         ],

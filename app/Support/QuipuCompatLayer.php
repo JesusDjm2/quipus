@@ -31,6 +31,18 @@ class QuipuCompatLayer
         return true;
     }
 
+    /**
+     * Clave de caché ligada al archivo de base activo (ruta, tamaño y fecha).
+     * Al cambiar de base, los resultados cacheados de la anterior dejan de usarse.
+     */
+    public static function cacheKey(string $key): string
+    {
+        $path = (string) config('database.connections.' . self::CONNECTION . '.database');
+        $stamp = is_file($path) ? filesize($path) . '-' . filemtime($path) : 'missing';
+
+        return $key . ':' . substr(md5($path . '|' . $stamp), 0, 10);
+    }
+
     private static function hasObject(PDO $pdo, string $name): bool
     {
         $stmt = $pdo->prepare(

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\QuipuCompatLayer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Random\Engine\Mt19937;
@@ -23,7 +24,7 @@ class HuanucoAnalysisService
      */
     public function analyzeCorpus(int $minScore = 50): array
     {
-        $base = Cache::remember('quipu:huanuco:base_analysis:v2', self::CACHE_TTL_SECONDS, function (): array {
+        $base = Cache::remember(QuipuCompatLayer::cacheKey('quipu:huanuco:base_analysis:v2'), self::CACHE_TTL_SECONDS, function (): array {
             return $this->computeBaseAnalysis();
         });
 
@@ -95,7 +96,7 @@ class HuanucoAnalysisService
      */
     public function runTop5Permutations(int $iterations = 200): array
     {
-        return Cache::remember("quipu:huanuco:top5_perm:{$iterations}:v2", self::CACHE_TTL_SECONDS, function () use ($iterations): array {
+        return Cache::remember(QuipuCompatLayer::cacheKey("quipu:huanuco:top5_perm:{$iterations}:v2"), self::CACHE_TTL_SECONDS, function () use ($iterations): array {
             $overview = $this->analyzeCorpus(0);
             $results = [];
 
