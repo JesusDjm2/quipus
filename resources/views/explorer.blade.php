@@ -2471,14 +2471,16 @@ LIMIT 8;</textarea>
       let idleTimer = null;
 
       window.addEventListener('pointermove', (e) => {
+        const moved = Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y);
         mouse.x = e.clientX;
         mouse.y = e.clientY;
         mouse.active = true;
+        if (moved < 3 && mouse.isIdle) return;
         mouse.isIdle = false;
         clearTimeout(idleTimer);
         idleTimer = setTimeout(() => {
           if (mouse.active) mouse.isIdle = true;
-        }, 550);
+        }, 500);
       }, { passive: true });
 
       window.addEventListener('pointerleave', () => {
@@ -2591,7 +2593,7 @@ LIMIT 8;</textarea>
           it.el.style.transform = `translate3d(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${it.scale.toFixed(2)})`;
         });
 
-        // Hilos delgados cuando los íconos se juntan alrededor del mouse
+        // Hilos delgados solo hacia el punto del mouse (sin unir íconos entre sí)
         if (threadsSvg) {
           if (mouse.active) {
             const near = items
@@ -2599,27 +2601,15 @@ LIMIT 8;</textarea>
               .map((it) => ({
                 cx: it.x + 9,
                 cy: it.y + 9,
-                ang: Math.atan2(it.y + 9 - mouse.y, it.x + 9 - mouse.x),
                 d: Math.hypot(it.x + 9 - mouse.x, it.y + 9 - mouse.y),
               }))
-              .filter((p) => p.d < 175)
-              .sort((a, b) => a.ang - b.ang);
+              .filter((p) => p.d < 175);
 
-            if (near.length >= 2) {
-              const alphaRing = Math.min(0.42, 0.14 + idleBlend * 0.28);
-              const alphaSpoke = Math.min(0.26, 0.08 + idleBlend * 0.18);
-              const lines = [];
-              for (let i = 0; i < near.length; i++) {
-                const p1 = near[i];
-                const p2 = near[(i + 1) % near.length];
-                // Hilo delgado entre íconos vecinos del anillo
-                if (i < near.length - 1 || idleBlend > 0.25) {
-                  lines.push(`<line x1="${p1.cx.toFixed(1)}" y1="${p1.cy.toFixed(1)}" x2="${p2.cx.toFixed(1)}" y2="${p2.cy.toFixed(1)}" stroke="#8c3b2b" stroke-width="0.85" stroke-opacity="${alphaRing.toFixed(2)}" stroke-linecap="round"/>`);
-                }
-                // Hilo radial fino hacia el centro (cursor)
-                lines.push(`<line x1="${p1.cx.toFixed(1)}" y1="${p1.cy.toFixed(1)}" x2="${mouse.x.toFixed(1)}" y2="${mouse.y.toFixed(1)}" stroke="#1f5c6e" stroke-width="0.6" stroke-opacity="${alphaSpoke.toFixed(2)}" stroke-dasharray="3 3"/>`);
-              }
-              threadsSvg.innerHTML = lines.join('');
+            if (near.length >= 1) {
+              const alphaSpoke = Math.min(0.36, 0.12 + idleBlend * 0.24);
+              threadsSvg.innerHTML = near.map((p) => (
+                `<line x1="${p.cx.toFixed(1)}" y1="${p.cy.toFixed(1)}" x2="${mouse.x.toFixed(1)}" y2="${mouse.y.toFixed(1)}" stroke="#8c3b2b" stroke-width="0.7" stroke-opacity="${alphaSpoke.toFixed(2)}" stroke-linecap="round"/>`
+              )).join('');
             } else {
               threadsSvg.innerHTML = '';
             }
