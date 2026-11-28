@@ -742,8 +742,8 @@
         <span class="nav-sub">Referencia QU10001 y Visita</span>
       </button>
       <button class="nav-item" role="tab" aria-selected="false" aria-controls="tab-glossary" data-tab="glossary">
-        <span class="nav-title">4. Glosario Ascher</span>
-        <span class="nav-sub">Códigos, colores y abreviaturas</span>
+        <span class="nav-title">4. Glosario General</span>
+        <span class="nav-sub">Términos, códigos y colores Ascher</span>
       </button>
       <div class="sidebar-footer">
         <button id="openSqlAuditShortcut" type="button" class="btn-sm" aria-haspopup="dialog" style="width:100%;justify-content:flex-start;">Auditoría SQL (Solo lectura)</button>
@@ -908,8 +908,8 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
           <div>
-            <h2 style="margin:0;">Glosario de Códigos y Colores Ascher</h2>
-            <div style="font-size:0.85rem;color:var(--muted);">Abreviaturas estándar (<code>-</code> helicoidal, <code>:</code> moteado, <code>%</code> con elemento, nudos <code>L/E/S</code>) + 64 colores Ascher</div>
+            <h2 style="margin:0;">Glosario General, Códigos y Colores Ascher</h2>
+            <div style="font-size:0.85rem;color:var(--muted);">Términos de análisis del reto (Corpus, Niveles 1–3, Permutación, Azar) + abreviaturas Ascher y 64 colores</div>
           </div>
           <input id="glossarySearch" type="search" placeholder="Filtrar códigos, colores o significados..." style="max-width:320px;" />
         </div>
@@ -1773,12 +1773,118 @@ LIMIT 8;</textarea>
       }
     }
 
+    const GENERAL_GLOSSARY_CATEGORIES = [
+      {
+        es_title: 'Glosario General y Niveles del Reto',
+        en_title: 'General Terms & Challenge Levels',
+        items: [
+          {
+            code: 'Corpus',
+            es: 'Colección completa de quipus',
+            es_desc: 'Conjunto total de registros arqueológicos del Open Khipu Repository (600 quipus y 52,706 cuerdas; el ranking evalúa 37,526 cuerdas colgantes) almacenados en la base de datos para su exploración y comparación.',
+            en: 'Quipu Corpus',
+          },
+          {
+            code: 'Nivel 1',
+            es: 'Detección de candidatos compatibles',
+            es_desc: 'Primer filtro del reto: evalúa todos los quipus evaluables (≥ 6 cuerdas con valor numérico y suma > 0) según Valor, Grupos y Color, y filtra los que alcanzan el umbral mínimo de compatibilidad con el modelo Huánuco.',
+            en: 'Level 1 · Pattern Detection',
+          },
+          {
+            code: 'Nivel 2',
+            es: 'Ranking Top 5 y comparativa #5 vs #6',
+            es_desc: 'Ordena los candidatos de mayor a menor puntaje (0 a 100 pts), destaca los 5 mejores y muestra exactamente qué criterio (Balance, Grupos, Color o Datos) marca la brecha entre el puesto #5 y el #6.',
+            en: 'Level 2 · Top 5 Ranking',
+          },
+          {
+            code: 'Nivel 3',
+            es: 'Validación estadística contra el azar',
+            es_desc: 'Prueba si el patrón bipartito y cromático detectado en un quipu es una regularidad real de su diseño o si podría haber ocurrido por simple casualidad al reordenar sus cuerdas.',
+            en: 'Level 3 · Statistical Validation',
+          },
+          {
+            code: 'Validar Azar',
+            es: 'Prueba de hipótesis por permutación',
+            es_desc: 'Acción que ejecuta el Nivel 3 sobre un quipu candidato: compara su puntaje real frente a cientos de versiones mezcladas al azar para comprobar si su estructura supera significativamente al azar (p ≤ 0.05).',
+            en: 'Randomness Check',
+          },
+          {
+            code: 'Permutación',
+            es: 'Reordenamiento aleatorio controlado',
+            es_desc: 'Cada una de las mezclas que reordena al azar las cuerdas de un quipu manteniendo juntas las propiedades (valor, color) de cada cuerda y conservando la estructura de grupos, para medir qué puntaje saldría por puro azar.',
+            en: 'Permutation Test',
+          },
+          {
+            code: 'p-value',
+            es: 'Probabilidad empírica de azar',
+            es_desc: 'Proporción de permutaciones aleatorias que logran un puntaje igual o mayor al puntaje real del quipu, calculada como (k + 1) / (N + 1). Si p ≤ 0.05, la regularidad se considera estadísticamente significativa.',
+            en: 'Empirical p-value',
+          },
+          {
+            code: 'Seed',
+            es: 'Semilla determinista',
+            es_desc: 'Valor inicial del generador aleatorio (Mt19937) derivado del código del quipu y el número de iteraciones. Garantiza que repetir la prueba de permutación produzca exactamente los mismos resultados (100% reproducible).',
+            en: 'Deterministic Seed',
+          },
+        ],
+      },
+      {
+        es_title: 'Métricas de Evaluación y Estructura del Quipu',
+        en_title: 'Scoring Metrics & Quipu Structure',
+        items: [
+          {
+            code: 'Balance',
+            es: 'Equilibrio entre Bloque A y Bloque B (máx. 35 pts)',
+            es_desc: 'Mide qué tan cerca está el corte óptimo del quipu en dos bloques contiguos de una división 50% / 50% de la suma numérica total (inspirado en la partición estatal/local de Huánuco).',
+            en: 'Two-Block Balance',
+          },
+          {
+            code: 'Grupos',
+            es: 'Estructura de grupos ordinales (máx. 25 pts)',
+            es_desc: 'Evalúa la presencia de múltiples grupos de cuerdas (grupo_ordinal) en ambos bloques y si el corte entre Bloque A y Bloque B respeta la frontera entre grupos sin partir un grupo a la mitad.',
+            en: 'Group Structure',
+          },
+          {
+            code: 'Color',
+            es: 'Patrón cromático Ascher (máx. 20 pts)',
+            es_desc: 'Evalúa la cobertura de colores registrados, el contraste de paleta entre los dos bloques (distancia Jaccard) y las series consecutivas de 3 o más cuerdas del mismo color.',
+            en: 'Color Pattern',
+          },
+          {
+            code: 'Datos',
+            es: 'Completitud numérica (máx. 20 pts)',
+            es_desc: 'Porcentaje de cuerdas del quipu que tienen un valor numérico legible registrado; penaliza la presencia de valores faltantes (NULL).',
+            en: 'Data Completeness',
+          },
+          {
+            code: 'Bloques',
+            es: 'Partición contigua Bloque A / Bloque B',
+            es_desc: 'División de las cuerdas colgantes de un quipu en dos mitades secuenciales (por ejemplo, 1612 (49.9%) / 1620) buscando el punto de corte que mejor refleja una organización dual.',
+            en: 'Contiguous Blocks',
+          },
+          {
+            code: 'NULL',
+            es: 'Dato faltante o ilegible (NULL ≠ 0)',
+            es_desc: 'Indica cuerdas cuyo valor numérico no pudo leerse o no está registrado en el corpus. Nunca se imputa ni se reemplaza por cero para no distorsionar sumas ni balances.',
+            en: 'Missing / Unreadable Value',
+          },
+          {
+            code: 'QU / KH',
+            es: 'Identificadores del quipu en el corpus',
+            es_desc: 'codigo_qu (ej. QU0572) es el identificador único del ejemplar en el Open Khipu Repository; codigos_kh (ej. KH0587) corresponde a la catalogación histórica/colección asociada.',
+            en: 'Quipu Identifiers',
+          },
+        ],
+      },
+    ];
+
     function renderGlossary() {
       const q = (document.getElementById('glossarySearch')?.value || '').trim().toLowerCase();
       const box = document.getElementById('glossaryContent');
       if (!box) return;
 
-      const catHtml = glossaryData.map((cat) => {
+      const allCategories = [...GENERAL_GLOSSARY_CATEGORIES, ...glossaryData];
+      const catHtml = allCategories.map((cat) => {
         const items = cat.items.filter((it) => {
           if (!q) return true;
           return `${it.code} ${it.es} ${it.en} ${it.es_desc} ${it.en_desc}`.toLowerCase().includes(q);
@@ -1879,7 +1985,7 @@ LIMIT 8;</textarea>
             </div>
             <div class="top5-perm-status" style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;"></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn-sm" onclick="inspectQuipuInCorpus('${escapeHtml(c.codigo_qu)}')">Ver en Corpus</button>
+              <button type="button" class="btn-sm" title="Abrir este quipu en el Explorador del Corpus en una nueva pestaña" onclick="inspectQuipuInCorpus('${escapeHtml(c.codigo_qu)}')">Ver en Corpus</button>
               <button type="button" class="btn-sm" onclick="triggerPermutation('${escapeHtml(c.codigo_qu)}')">Validar Azar (Nivel 3)</button>
             </div>
           </div>
@@ -1918,7 +2024,7 @@ LIMIT 8;</textarea>
             <td style="font-size:0.78rem;">${Number(c.block_a_sum).toLocaleString()} / ${Number(c.block_b_sum).toLocaleString()} (${c.ratio_a}%)</td>
             <td style="font-size:0.78rem;">${c.null_cords}/${c.total_cords}</td>
             <td>
-              <button type="button" class="btn-sm" onclick="inspectQuipuInCorpus('${escapeHtml(c.codigo_qu)}')">Ver</button>
+              <button type="button" class="btn-sm" title="Abrir en el Explorador del Corpus en una nueva pestaña" onclick="inspectQuipuInCorpus('${escapeHtml(c.codigo_qu)}')">Ver</button>
               <button type="button" class="btn-sm" onclick="triggerPermutation('${escapeHtml(c.codigo_qu)}')">Azar</button>
             </td>
           </tr>
@@ -1966,8 +2072,11 @@ LIMIT 8;</textarea>
     }
 
     function inspectQuipuInCorpus(codigoQu) {
-      switchTab('corpus');
-      loadQuipuDetail(codigoQu);
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', 'corpus');
+      url.searchParams.set('qu', codigoQu);
+      url.searchParams.delete('audit');
+      window.open(url.toString(), '_blank', 'noopener,noreferrer');
     }
 
     function triggerPermutation(codigoQu) {
