@@ -730,6 +730,13 @@
       overflow: hidden;
       pointer-events: none;
     }
+    .andean-threads {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
     .andean-icon {
       position: fixed;
       top: 0;
@@ -2420,11 +2427,12 @@ LIMIT 8;</textarea>
       const vw = () => window.innerWidth;
       const vh = () => window.innerHeight;
 
-      container.innerHTML = Array.from({ length: COUNT }, (_, idx) => {
+      container.innerHTML = `<svg id="andeanThreads" class="andean-threads" aria-hidden="true"></svg>` + Array.from({ length: COUNT }, (_, idx) => {
         const svg = motifs[idx % motifs.length];
         const cls = colorClasses[idx % colorClasses.length];
         return `<span class="andean-icon ${cls}">${svg}</span>`;
       }).join('');
+      const threadsSvg = document.getElementById('andeanThreads');
 
       const els = Array.from(container.querySelectorAll('.andean-icon'));
       els.forEach((el, idx) => {
@@ -2582,6 +2590,43 @@ LIMIT 8;</textarea>
           it.el.classList.toggle('active', it.isNear);
           it.el.style.transform = `translate3d(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${it.scale.toFixed(2)})`;
         });
+
+        // Hilos delgados cuando los íconos se juntan alrededor del mouse
+        if (threadsSvg) {
+          if (mouse.active) {
+            const near = items
+              .filter((it) => it.isNear)
+              .map((it) => ({
+                cx: it.x + 9,
+                cy: it.y + 9,
+                ang: Math.atan2(it.y + 9 - mouse.y, it.x + 9 - mouse.x),
+                d: Math.hypot(it.x + 9 - mouse.x, it.y + 9 - mouse.y),
+              }))
+              .filter((p) => p.d < 175)
+              .sort((a, b) => a.ang - b.ang);
+
+            if (near.length >= 2) {
+              const alphaRing = Math.min(0.42, 0.14 + idleBlend * 0.28);
+              const alphaSpoke = Math.min(0.26, 0.08 + idleBlend * 0.18);
+              const lines = [];
+              for (let i = 0; i < near.length; i++) {
+                const p1 = near[i];
+                const p2 = near[(i + 1) % near.length];
+                // Hilo delgado entre íconos vecinos del anillo
+                if (i < near.length - 1 || idleBlend > 0.25) {
+                  lines.push(`<line x1="${p1.cx.toFixed(1)}" y1="${p1.cy.toFixed(1)}" x2="${p2.cx.toFixed(1)}" y2="${p2.cy.toFixed(1)}" stroke="#8c3b2b" stroke-width="0.85" stroke-opacity="${alphaRing.toFixed(2)}" stroke-linecap="round"/>`);
+                }
+                // Hilo radial fino hacia el centro (cursor)
+                lines.push(`<line x1="${p1.cx.toFixed(1)}" y1="${p1.cy.toFixed(1)}" x2="${mouse.x.toFixed(1)}" y2="${mouse.y.toFixed(1)}" stroke="#1f5c6e" stroke-width="0.6" stroke-opacity="${alphaSpoke.toFixed(2)}" stroke-dasharray="3 3"/>`);
+              }
+              threadsSvg.innerHTML = lines.join('');
+            } else {
+              threadsSvg.innerHTML = '';
+            }
+          } else if (threadsSvg.innerHTML !== '') {
+            threadsSvg.innerHTML = '';
+          }
+        }
 
         requestAnimationFrame(step);
       }
