@@ -46,7 +46,9 @@ return [
 
         'quipu' => [
             'driver' => 'sqlite',
-            'database' => env('QUIPU_DB_PATH', storage_path('app/quipu/quipus_hackathon.sqlite')),
+            // Base extensa del concurso (incluye subsidiarias y tablas OKR crudas).
+            // Para volver a la base anterior: QUIPU_DB_PATH=.../quipus_hackathon.sqlite
+            'database' => env('QUIPU_DB_PATH', storage_path('app/quipu/quipus_large.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => true,
         ],

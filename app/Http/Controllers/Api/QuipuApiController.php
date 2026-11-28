@@ -8,6 +8,7 @@ use App\Services\QuipuCorpusService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class QuipuApiController extends Controller
@@ -36,6 +37,8 @@ class QuipuApiController extends Controller
         if (!$detail) {
             return response()->json(['error' => 'Quipu no encontrado'], 404);
         }
+
+        $detail['analysis'] = $this->analysis->evaluateQuipu($codigoQu);
 
         return response()->json($detail);
     }
@@ -80,5 +83,70 @@ class QuipuApiController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    public function top5Permutations(Request $request): JsonResponse
+    {
+        $iterations = max(50, min(1000, (int) $request->query('iterations', 200)));
+
+        return response()->json([
+            'iterations' => $iterations,
+            'items' => $this->analysis->runTop5Permutations($iterations),
+        ]);
+    }
+
+    public function exportAnalysis(Request $request): StreamedResponse
+    {
+        $minScore = max(0, min(100, (int) $request->query('minScore', 55)));
+        $data = $this->analysis->analyzeCorpus(0);
+        $nonEvaluable = $data['transparency']['non_evaluable'] ?? [];
+        $evaluables = $data['compatible'] ?? [];
+
+        return response()->streamDownload(function () use ($evaluables, $nonEvaluable, $minScore): void {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'codigo_qu', 'codigos_kh', 'procedencia', 'evaluable', 'compatible',
+                'score', 'balance_35', 'estructura_25', 'color_20', 'completitud_20',
+                'cuerdas_totales', 'cuerdas_con_valor', 'nulls', 'bloque_a_suma', 'bloque_b_suma', 'motivo_exclusion',
+            ]);
+
+            foreach ($evaluables as $c) {
+                fputcsv($out, [
+                    $c['codigo_qu'],
+                    $c['codigos_kh'],
+                    $c['procedencia'],
+                    'SI',
+                    $c['score'] >= $minScore ? 'SI' : 'NO',
+                    $c['score'],
+                    $c['balance_score'],
+                    $c['structure_score'],
+                    $c['color_score'],
+                    $c['completeness_score'],
+                    $c['total_cords'],
+                    $c['valued_cords'],
+                    $c['null_cords'],
+                    $c['block_a_sum'],
+                    $c['block_b_sum'],
+                    '',
+                ]);
+            }
+
+            foreach ($nonEvaluable as $n) {
+                fputcsv($out, [
+                    $n['codigo_qu'],
+                    $n['codigos_kh'],
+                    '',
+                    'NO',
+                    'NO',
+                    '', '', '', '', '', '', '', '', '', '',
+                    $n['reason'],
+                ]);
+            }
+
+            fclose($out);
+        }, 'auditoria-corpus-quipu-huanuco.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 }

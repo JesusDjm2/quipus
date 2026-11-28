@@ -14,4 +14,6 @@ Route::prefix('api')->group(function () {
     Route::post('/sql', [QuipuApiController::class, 'runSql']);
     Route::get('/analysis/overview', [QuipuApiController::class, 'analysisOverview']);
     Route::get('/analysis/permutation/{codigoQu}', [QuipuApiController::class, 'permutationTest']);
+    Route::get('/analysis/top5-permutations', [QuipuApiController::class, 'top5Permutations']);
+    Route::get('/analysis/export', [QuipuApiController::class, 'exportAnalysis']);
 });

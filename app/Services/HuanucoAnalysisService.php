@@ -2,22 +2,124 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * Motor de análisis para las 3 preguntas guía del reto:
  * - Nivel 1: Detección de patrones compatibles con el modelo de Huánuco (Valor, Posición/Grupos, Color).
  * - Nivel 2: Ranking Top 5 y comparativa explícita #5 vs #6.
- * - Nivel 3: Prueba de permutación (azar vs regularidad) manteniendo juntas las propiedades de cada cuerda.
+ * - Nivel 3: Prueba de permutación determinista (azar vs regularidad) manteniendo juntas las propiedades de cada cuerda.
  */
 class HuanucoAnalysisService
 {
     private const MIN_CORDS_WITH_VALUE = 6;
+    private const CACHE_TTL_SECONDS = 3600;
 
     /**
-     * Evalúa todo el corpus y devuelve estadísticas de transparencia, candidatos y ranking.
+     * Evalúa todo el corpus (con caché sobre la base inmutable) y filtra por umbral.
      */
     public function analyzeCorpus(int $minScore = 50): array
+    {
+        $base = Cache::remember('quipu:huanuco:base_analysis:v2', self::CACHE_TTL_SECONDS, function (): array {
+            return $this->computeBaseAnalysis();
+        });
+
+        $candidates = $base['candidates'];
+        $nonEvaluable = $base['non_evaluable'];
+
+        $compatible = array_values(array_filter(
+            $candidates,
+            static fn (array $c) => $c['score'] >= $minScore
+        ));
+
+        $top10 = array_slice($candidates, 0, 10);
+
+        return [
+            'transparency' => [
+                'total_quipus' => $base['total_quipus'],
+                'evaluable_count' => count($candidates),
+                'non_evaluable_count' => count($nonEvaluable),
+                'compatible_count' => count($compatible),
+                'min_score_threshold' => $minScore,
+                'reasons' => $base['reasons'],
+                'non_evaluable_sample' => array_slice($nonEvaluable, 0, 25),
+                'non_evaluable' => $nonEvaluable,
+            ],
+            'top5' => array_slice($top10, 0, 5),
+            'top10' => $top10,
+            'comparison_5_vs_6' => $this->buildFifthVsSixthComparison($top10),
+            'compatible' => $compatible,
+        ];
+    }
+
+    /**
+     * Evalúa un quipu individual para mostrar su desglose y corte Bloque A / Bloque B en el Corpus.
+     */
+    public function evaluateQuipu(string $codigoQu): ?array
+    {
+        $cords = DB::connection('quipu')->select('
+            SELECT codigo_qu, codigo_kh, cuerda_uid, posicion, color, valor, estado_valor, grupo_ordinal
+            FROM reto_color_valor_posicion
+            WHERE codigo_qu = ?
+            ORDER BY codigo_kh ASC, COALESCE(posicion, 999999) ASC, cuerda_uid ASC
+        ', [$codigoQu]);
+
+        if (count($cords) === 0) {
+            return ['evaluable' => false, 'reason' => 'Sin cuerdas registradas'];
+        }
+
+        $valuedCords = array_filter($cords, static fn ($c) => $c->valor !== null);
+        if (count($valuedCords) < self::MIN_CORDS_WITH_VALUE) {
+            return [
+                'evaluable' => false,
+                'reason' => 'Menos de ' . self::MIN_CORDS_WITH_VALUE . ' cuerdas con valor numérico (NULL ≠ 0)',
+            ];
+        }
+
+        $totalSum = array_sum(array_map(static fn ($c) => (int) $c->valor, $valuedCords));
+        if ($totalSum <= 0) {
+            return ['evaluable' => false, 'reason' => 'Suma de valores igual a 0'];
+        }
+
+        return [
+            'evaluable' => true,
+            ...$this->scoreCordSequence($cords),
+        ];
+    }
+
+    /**
+     * Ejecuta la prueba de permutación determinista sobre el Top 5 en lote.
+     */
+    public function runTop5Permutations(int $iterations = 200): array
+    {
+        return Cache::remember("quipu:huanuco:top5_perm:{$iterations}:v2", self::CACHE_TTL_SECONDS, function () use ($iterations): array {
+            $overview = $this->analyzeCorpus(0);
+            $results = [];
+
+            foreach ($overview['top5'] as $rank => $candidate) {
+                $perm = $this->runPermutationTest($candidate['codigo_qu'], $iterations);
+                if ($perm) {
+                    $results[] = [
+                        'rank' => $rank + 1,
+                        'codigo_qu' => $candidate['codigo_qu'],
+                        'codigos_kh' => $candidate['codigos_kh'],
+                        'real_score' => $perm['real_score'],
+                        'shuffled_mean' => $perm['shuffled_mean'],
+                        'p_value' => $perm['p_value'],
+                        'is_significant' => $perm['is_significant'],
+                        'seed' => $perm['seed'],
+                    ];
+                }
+            }
+
+            return $results;
+        });
+    }
+
+    private function computeBaseAnalysis(): array
     {
         $quipus = DB::connection('quipu')->select('
             SELECT codigo_qu, codigos_kh, alias, museo, procedencia, cuerdas_colgantes
@@ -101,28 +203,11 @@ class HuanucoAnalysisService
             return $b['completeness_score'] <=> $a['completeness_score'];
         });
 
-        $compatible = array_values(array_filter(
-            $candidates,
-            static fn (array $c) => $c['score'] >= $minScore
-        ));
-
-        $top10 = array_slice($candidates, 0, 10);
-        $comparison5vs6 = $this->buildFifthVsSixthComparison($top10);
-
         return [
-            'transparency' => [
-                'total_quipus' => count($quipus),
-                'evaluable_count' => count($candidates),
-                'non_evaluable_count' => count($nonEvaluable),
-                'compatible_count' => count($compatible),
-                'min_score_threshold' => $minScore,
-                'reasons' => $reasonsCount,
-                'non_evaluable_sample' => array_slice($nonEvaluable, 0, 25),
-            ],
-            'top5' => array_slice($top10, 0, 5),
-            'top10' => $top10,
-            'comparison_5_vs_6' => $comparison5vs6,
-            'compatible' => array_slice($compatible, 0, 60),
+            'total_quipus' => count($quipus),
+            'reasons' => $reasonsCount,
+            'candidates' => $candidates,
+            'non_evaluable' => $nonEvaluable,
         ];
     }
 
@@ -163,10 +248,11 @@ class HuanucoAnalysisService
 
         $shuffledScores = [];
         $geCount = 0;
+        $seed = abs(crc32($codigoQu . '|' . $iterations));
+        $randomizer = new Randomizer(new Mt19937($seed));
 
         for ($i = 0; $i < $iterations; $i++) {
-            $perm = $payloads;
-            shuffle($perm);
+            $perm = $randomizer->shuffleArray($payloads);
 
             $syntheticCords = [];
             foreach ($cords as $idx => $orig) {
@@ -207,6 +293,7 @@ class HuanucoAnalysisService
         return [
             'quipu' => $quipu,
             'iterations' => $iterations,
+            'seed' => $seed,
             'real_score' => $realScore,
             'real_breakdown' => $realEval,
             'shuffled_mean' => $mean,
@@ -304,6 +391,8 @@ class HuanucoAnalysisService
         $completenessScore = round(20 * $completenessRatio, 1);
 
         $totalScore = round($balanceScore + $structureScore + $colorScore + $completenessScore, 1);
+        $nullsA = count(array_filter(array_slice($cords, 0, $bestSplit), static fn ($c) => $c->valor === null));
+        $nullsB = count(array_filter(array_slice($cords, $bestSplit), static fn ($c) => $c->valor === null));
 
         return [
             'score' => $totalScore,
@@ -313,6 +402,8 @@ class HuanucoAnalysisService
             'completeness_score' => $completenessScore,
             'block_a_sum' => $sumA,
             'block_b_sum' => $sumB,
+            'null_cords_a' => $nullsA,
+            'null_cords_b' => $nullsB,
             'ratio_a' => round($ratioA * 100, 1),
             'split_index' => $bestSplit,
             'split_on_group_boundary' => $bestOnGroupBoundary,

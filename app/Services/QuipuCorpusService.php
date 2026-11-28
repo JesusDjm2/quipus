@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CatalogoColor;
 use App\Models\ConsultaEjemplo;
 use App\Models\Quipu;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -19,31 +20,33 @@ class QuipuCorpusService
 
     public function getSummary(): array
     {
-        $stats = DB::connection('quipu')->selectOne("
-            SELECT
-                (SELECT COUNT(*) FROM quipus) AS total_quipus,
-                (SELECT COUNT(*) FROM cuerdas) AS total_cuerdas,
-                (SELECT COUNT(*) FROM cuerdas WHERE valor IS NOT NULL) AS cuerdas_con_valor,
-                (SELECT COUNT(*) FROM cuerdas WHERE color IS NOT NULL AND color != '') AS cuerdas_con_color,
-                (SELECT COUNT(*) FROM catalogo_colores) AS total_colores
-        ");
+        return Cache::remember('quipu:corpus:summary:v2', 3600, function (): array {
+            $stats = DB::connection('quipu')->selectOne("
+                SELECT
+                    (SELECT COUNT(*) FROM quipus) AS total_quipus,
+                    (SELECT COUNT(*) FROM cuerdas) AS total_cuerdas,
+                    (SELECT COUNT(*) FROM cuerdas WHERE valor IS NOT NULL) AS cuerdas_con_valor,
+                    (SELECT COUNT(*) FROM cuerdas WHERE color IS NOT NULL AND color != '') AS cuerdas_con_color,
+                    (SELECT COUNT(*) FROM catalogo_colores) AS total_colores
+            ");
 
-        $colors = CatalogoColor::query()
-            ->select(['codigo', 'descripcion', 'r', 'g', 'b'])
-            ->get();
+            $colors = CatalogoColor::query()
+                ->select(['codigo', 'descripcion', 'r', 'g', 'b'])
+                ->get();
 
-        $queries = ConsultaEjemplo::query()
-            ->select(['titulo', 'consulta_sql'])
-            ->get();
+            $queries = ConsultaEjemplo::query()
+                ->select(['titulo', 'consulta_sql'])
+                ->get();
 
-        return [
-            'stats' => $stats,
-            'colors' => $colors,
-            'queries' => $queries,
-            'huanuco' => $this->csvService->getHuanucoCords(),
-            'huanucoSpacing' => $this->csvService->getHuanucoSpacing(),
-            'glossary' => $this->csvService->getGlossary(),
-        ];
+            return [
+                'stats' => $stats,
+                'colors' => $colors,
+                'queries' => $queries,
+                'huanuco' => $this->csvService->getHuanucoCords(),
+                'huanucoSpacing' => $this->csvService->getHuanucoSpacing(),
+                'glossary' => $this->csvService->getGlossary(),
+            ];
+        });
     }
 
     public function listQuipus(string $search = '', int $minCords = 0): array
@@ -132,10 +135,19 @@ class QuipuCorpusService
             throw new InvalidArgumentException('Solo se permiten consultas de lectura (SELECT / WITH / PRAGMA).');
         }
 
+        // Restringir PRAGMA a introspección de esquema segura
+        if (preg_match('/^pragma\b/i', $clean) && !preg_match('/^pragma\s+(table_info|table_list|index_list|database_list)\b/i', $clean)) {
+            throw new InvalidArgumentException('Solo se permiten PRAGMA de lectura de esquema (table_info, table_list, index_list, database_list).');
+        }
+
         // Evitar múltiples sentencias encadenadas que puedan ocultar escrituras
         $withoutTrailingSemicolon = rtrim($clean, "; \t\n\r\0\x0B");
         if (str_contains($withoutTrailingSemicolon, ';')) {
             throw new InvalidArgumentException('Solo se permite una consulta por ejecución.');
+        }
+
+        if (preg_match('/\b(attach|detach|insert|update|delete|drop|alter|create|replace|vacuum|reindex)\b/i', $withoutTrailingSemicolon)) {
+            throw new InvalidArgumentException('La consulta contiene palabras clave no permitidas en modo de solo lectura.');
         }
 
         $rows = DB::connection('quipu')->select($clean);

@@ -4,84 +4,230 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <title>Explorador Visual de Datos — Quipu Corpus</title>
+  <title>Analizador Etnohistórico del Corpus Quipu — Hackatón 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <style>
     :root {
-      --bg: #f6f4ef;
+      --bg: #f5f2eb;
       --surface: #ffffff;
+      --surface-alt: #faf8f4;
       --ink: #1e1c18;
-      --muted: #6c665b;
-      --border: #dfd9ce;
+      --muted: #5f594e;
+      --border: #dcd5c7;
       --accent: #8c3b2b;
+      --accent-hover: #742f22;
       --accent-soft: #f5e6e2;
       --estatal: #1f5c6e;
+      --estatal-soft: #e6f0f3;
       --local: #8c5a1a;
-      --fuera: #8a8377;
+      --local-soft: #f6efe4;
+      --fuera: #716a5f;
+      --shadow-sm: 0 1px 2px rgba(30, 28, 24, 0.04), 0 4px 12px rgba(30, 28, 24, 0.04);
+      --shadow-md: 0 4px 16px rgba(30, 28, 24, 0.08), 0 12px 28px rgba(30, 28, 24, 0.06);
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.4;
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+    .tabular, table td, table th, .stat strong, .summary-box .value, .cord-val {
+      font-variant-numeric: tabular-nums;
+    }
+    code, pre, textarea.sql-editor {
+      font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    }
+    /* Franjas superiores: fondo a todo el ancho, contenido alineado con .app-shell */
+    .top-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding-left: clamp(14px, 2vw, 24px);
+      padding-right: clamp(14px, 2vw, 24px);
     }
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+    }
+    .header-inner {
+      padding-top: 14px;
+      padding-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
     }
-    header h1 { margin: 0; font-size: 1.15rem; }
+    header h1 { margin: 0; font-size: clamp(1.05rem, 2vw, 1.28rem); letter-spacing: -0.01em; }
+    .header-sub { font-size: 0.82rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       background: var(--accent-soft);
       color: var(--accent);
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-weight: 600;
+      border: 1px solid rgba(140, 59, 43, 0.18);
+    }
+    .stats-wrap {
+      background: #ece6da;
+      border-bottom: 1px solid var(--border);
     }
     .stats-bar {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding: 12px 24px;
-      background: #efeae0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
-    .stat strong { font-size: 1rem; margin-right: 4px; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      padding: 12px 24px 0;
-      border-bottom: 1px solid var(--border);
+    .stat {
       background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .stat strong { font-size: 1.08rem; color: var(--ink); line-height: 1.2; }
+    .stat span { overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(14px, 2vw, 24px);
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 20;
+    }
+    .sidebar-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 4px 10px 2px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      background: transparent;
+      padding: 10px 12px;
+      min-height: 44px;
+      cursor: pointer;
+      border-radius: 8px;
+      color: var(--ink);
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .nav-item:hover { background: var(--surface-alt); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(140, 59, 43, 0.22);
+      border-left-color: var(--accent);
+      color: var(--accent);
+    }
+    .nav-item .nav-title { font-weight: 700; font-size: 0.88rem; }
+    .nav-item .nav-sub { font-size: 0.74rem; color: var(--muted); font-weight: 400; }
+    .nav-item.active .nav-sub { color: var(--accent); opacity: 0.85; }
+    .sidebar-footer {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tab:focus-visible, .nav-item:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     .tab {
-      border: 1px solid transparent;
-      border-bottom: none;
-      background: transparent;
-      padding: 9px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 8px 13px;
+      min-height: 38px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 0.82rem;
       color: var(--muted);
-      border-radius: 8px 8px 0 0;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
     }
+    .tab:hover { color: var(--ink); background: var(--surface-alt); }
     .tab.active {
-      background: var(--bg);
-      color: var(--ink);
-      border-color: var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
     }
-    main { padding: 20px 24px; max-width: 1440px; margin: 0 auto; }
+    main.content-area {
+      max-width: 1060px;
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+    }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; gap: 14px; }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 8px;
+        border-radius: 0;
+        margin: -14px -14px 0;
+      }
+      .sidebar::-webkit-scrollbar { display: none; }
+      .sidebar-label, .sidebar-footer { display: none; }
+      .nav-item {
+        width: auto;
+        flex-shrink: 0;
+        border-left-width: 1px;
+        border-bottom: 3px solid transparent;
+        padding: 8px 12px;
+      }
+      .nav-item.active { border-left-color: rgba(140, 59, 43, 0.22); border-bottom-color: var(--accent); }
+      .nav-item .nav-sub { display: none; }
+    }
+    section[id^="tab-"] { scroll-margin-top: 24px; }
     .hidden { display: none !important; }
     .split {
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 310px minmax(0, 1fr);
       gap: 20px;
       align-items: start;
     }
@@ -89,60 +235,86 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: clamp(14px, 2vw, 18px);
+      box-shadow: var(--shadow-sm);
     }
     .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     input, select {
-      padding: 8px 10px;
+      padding: 9px 12px;
+      min-height: 40px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 0.9rem;
       width: 100%;
+      background: var(--surface);
+      color: var(--ink);
     }
     .quipu-list {
-      max-height: 65vh;
+      max-height: 64vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      padding-right: 2px;
     }
     .quipu-item {
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       cursor: pointer;
-      transition: background 0.12s;
+      transition: background-color 0.14s, border-color 0.14s, transform 0.14s;
     }
-    .quipu-item:hover { background: #faf8f4; }
+    .quipu-item:hover { background: var(--surface-alt); border-color: #c8bfae; }
     .quipu-item.active { border-color: var(--accent); background: var(--accent-soft); }
-    .quipu-item .top { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.92rem; }
+    .quipu-item .top { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; gap: 8px; }
     .quipu-item .meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
     .cords-canvas {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 18px 10px 14px;
-      background: #faf8f4;
+      padding: 20px 12px 16px;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       border-top: 6px solid #5a4634;
       min-height: 220px;
       align-items: flex-start;
+      position: relative;
     }
     .cord-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 34px;
+      min-width: 36px;
       font-size: 0.72rem;
+      padding: 3px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s;
     }
-    .cord-pos { color: var(--muted); margin-bottom: 4px; }
+    .cord-col:hover, .cord-col:focus-visible { background: rgba(140, 59, 43, 0.08); }
+    .cord-col.block-a { border-bottom: 2px solid var(--estatal); }
+    .cord-col.block-b { border-bottom: 2px solid var(--local); }
+    .cord-pos { color: var(--muted); margin-bottom: 4px; font-size: 0.68rem; }
     .cord-line {
-      width: 10px;
+      width: 11px;
       border-radius: 5px;
-      border: 1px solid rgba(0,0,0,0.25);
+      border: 1px solid rgba(0,0,0,0.28);
       min-height: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 3px 0;
+    }
+    .knot-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(30, 28, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      flex-shrink: 0;
     }
     .cord-val {
       margin-top: 6px;
@@ -152,18 +324,51 @@
     .cord-val.null { color: #b5473c; font-weight: 500; font-style: italic; }
     .cord-color-code {
       color: var(--muted);
-      font-size: 0.68rem;
-      max-width: 44px;
+      font-size: 0.67rem;
+      max-width: 46px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 12px; }
-    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #faf8f4; font-weight: 600; position: sticky; top: 0; }
+    .split-marker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      border-left: 2px dashed var(--accent);
+      margin: 0 4px;
+      min-height: 155px;
+      flex-shrink: 0;
+    }
+    .split-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .analysis-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-alt); font-weight: 600; position: sticky; top: 0; z-index: 2; }
     .pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 600;
@@ -183,41 +388,32 @@
     }
     .huanuco-summary {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 10px;
       margin: 12px 0 16px;
     }
     .summary-box {
-      padding: 10px 14px;
-      border-radius: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: #faf8f4;
+      background: var(--surface-alt);
     }
-    .summary-box .label { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
-    .summary-box .value { font-size: 1.35rem; font-weight: 800; margin: 2px 0; }
+    .summary-box .label { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .summary-box .value { font-size: 1.35rem; font-weight: 800; margin: 3px 0; }
     .summary-box .formula { font-size: 0.78rem; color: var(--muted); }
     .huanuco-board {
       display: flex;
       align-items: flex-start;
       overflow-x: auto;
       padding: 18px 14px 14px;
-      background: #faf8f4;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-top: 6px solid #5a4634;
-      border-radius: 8px;
+      border-radius: 10px;
       gap: 0;
     }
-    .huanuco-group {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      flex-shrink: 0;
-    }
-    .huanuco-group-cords {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-    }
+    .huanuco-group { display: flex; flex-direction: column; align-items: stretch; flex-shrink: 0; }
+    .huanuco-group-cords { display: flex; gap: 8px; align-items: flex-start; }
     .huanuco-bracket {
       margin-top: 10px;
       border-top: 2px solid var(--border);
@@ -237,18 +433,8 @@
       padding-top: 24px;
       flex-shrink: 0;
     }
-    .huanuco-gap-line {
-      height: 1px;
-      width: 100%;
-      border-top: 1px dashed #8a8377;
-      position: relative;
-    }
-    .huanuco-gap-label {
-      font-size: 0.7rem;
-      color: var(--muted);
-      margin-top: 4px;
-      white-space: nowrap;
-    }
+    .huanuco-gap-line { height: 1px; width: 100%; border-top: 1px dashed #8a8377; position: relative; }
+    .huanuco-gap-label { font-size: 0.7rem; color: var(--muted); margin-top: 4px; white-space: nowrap; }
     .cord-wrap {
       position: relative;
       display: flex;
@@ -280,44 +466,65 @@
       font-size: 0.68rem;
       font-weight: 700;
       color: var(--muted);
-      background: #efeae0;
+      background: #ece6da;
       padding: 2px 6px;
       border-radius: 999px;
       white-space: nowrap;
     }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 16px;
       margin-top: 14px;
     }
-    .btn-sm {
-      border: 1px solid var(--border);
-      background: #faf8f4;
-      color: var(--ink);
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 0.78rem;
+    .btn-sm, .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s, transform 0.1s;
+      text-decoration: none;
+    }
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 6px 11px;
+      min-height: 36px;
+      font-size: 0.78rem;
     }
     .btn-sm:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.84rem;
+    }
+    .btn-secondary:hover { background: var(--surface-alt); border-color: #b8ae9c; }
     .btn-primary {
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 9px 16px;
+      min-height: 40px;
+      font-size: 0.86rem;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    @media (max-width: 640px) {
+      .btn-sm { min-height: 44px; padding: 8px 12px; }
     }
     .hist-chart {
       display: flex;
       align-items: flex-end;
       gap: 4px;
-      height: 150px;
+      height: 155px;
       padding: 12px 10px 6px;
-      background: #faf8f4;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-top: 10px;
@@ -335,7 +542,7 @@
       background: #b8afa0;
       border-radius: 3px 3px 0 0;
       min-height: 2px;
-      transition: height 0.2s;
+      transform-origin: bottom;
     }
     .hist-bar.real-bin { background: var(--accent); }
     .hist-label { font-size: 0.62rem; color: var(--muted); margin-top: 3px; }
@@ -347,30 +554,204 @@
       overflow-x: auto;
       font-size: 0.82rem;
     }
+    .cord-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      background: #1e1c18;
+      color: #f6f4ef;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-md);
+      max-width: 260px;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .cord-tooltip.visible { opacity: 1; }
+    dialog.methodology-dialog {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0;
+      max-width: 720px;
+      width: calc(100% - 28px);
+      box-shadow: var(--shadow-md);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    dialog.methodology-dialog::backdrop {
+      background: rgba(30, 28, 24, 0.45);
+      backdrop-filter: blur(2px);
+    }
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dialog-body {
+      padding: 18px 20px;
+      max-height: 75dvh;
+      overflow-y: auto;
+      font-size: 0.9rem;
+    }
+    .dialog-body h4 { margin: 14px 0 6px; color: var(--accent); }
+    dialog.sql-dialog { max-width: 1120px; }
+    dialog.sql-dialog .dialog-body { max-height: 82dvh; }
+    .dialog-head .head-actions { display: flex; align-items: center; gap: 10px; }
+    .kbd-hint { font-size: 0.74rem; color: var(--muted); }
+    kbd {
+      font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+    }
+    .dialog-body ul { margin: 6px 0 12px; padding-left: 18px; }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .guide-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .guide-card.q2 { border-left-color: var(--estatal); }
+    .guide-card.q3 { border-left-color: var(--local); }
+    .guide-card .q-title { font-weight: 700; font-size: 0.84rem; margin-bottom: 3px; }
+    .score-meters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .score-meter { font-size: 0.7rem; color: var(--muted); }
+    .score-track {
+      height: 6px;
+      background: #e6dfd3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .score-fill {
+      height: 100%;
+      border-radius: 999px;
+      transform-origin: left center;
+      background: var(--accent);
+    }
+    .score-fill.estatal { background: var(--estatal); }
+    .score-fill.local { background: var(--local); }
+    .score-fill.fuera { background: var(--fuera); }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+      align-items: center;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .chip:hover { background: var(--surface-alt); border-color: var(--accent); }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .cord-wrap.dimmed { opacity: 0.24; transition: opacity 0.2s; }
+    .cord-wrap { transition: opacity 0.2s, transform 0.15s; cursor: pointer; }
+    .cord-wrap:hover { transform: translateY(-2px); }
+    .minimap-wrap {
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .minimap-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      gap: 1px;
+      background: #e6dfd3;
+    }
+    .minimap-seg { flex: 1; min-width: 1px; }
+    .official-plate {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .official-plate img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Explorador Visual del Corpus Quipu</h1>
-      <div style="font-size:0.82rem;color:var(--muted);">Herramienta de solo lectura para inspeccionar los datos crudos antes del kickoff</div>
+    <div class="top-inner header-inner">
+      <div>
+        <h1>Analizador Etnohistórico del Corpus Quipu</h1>
+        <div class="header-sub">Hackatón Global del Quipu 2026 · Corpus OKR 2.1.0 &amp; Modelo Huánuco (QU10001)</div>
+      </div>
+      <div class="header-actions">
+        <span class="badge">NULL ≠ 0 · Validación Determinista</span>
+        <button id="openSqlAuditBtn" type="button" class="btn-secondary" aria-haspopup="dialog" title="Abrir auditoría SQL (Ctrl+Shift+K)">Auditoría SQL</button>
+        <button id="openMethodologyBtn" type="button" class="btn-secondary" aria-haspopup="dialog">Metodología y Transparencia</button>
+      </div>
     </div>
-    <span class="badge">Modo Exploración · Sin reglas pre-armadas</span>
   </header>
 
-  <div class="stats-bar" id="statsBar">Cargando estadísticas del corpus...</div>
-
-  <div class="tabs">
-    <button class="tab active" data-tab="corpus">Corpus (600 Quipus)</button>
-    <button class="tab" data-tab="challenge">Reto Huánuco (Niveles 1, 2 y 3)</button>
-    <button class="tab" data-tab="huanuco">Modelo Huánuco (QU10001)</button>
-    <button class="tab" data-tab="queries">Consultas de Ejemplo (SQLite)</button>
-    <button class="tab" data-tab="sql">Consola SQL Visual</button>
-    <button class="tab" data-tab="glossary">Glosario de Códigos</button>
+  <div class="stats-wrap">
+    <div class="top-inner stats-bar" id="statsBar">Cargando estadísticas del corpus...</div>
   </div>
 
-  <main>
-    <section id="tab-corpus">
+  <div class="app-shell">
+    <aside class="sidebar" role="tablist" aria-label="Navegación principal del analizador">
+      <div class="sidebar-label">Secciones del Reto</div>
+      <button class="nav-item active" role="tab" aria-selected="true" aria-controls="tab-challenge" data-tab="challenge">
+        <span class="nav-title">1. Reto Huánuco (Niveles 1–3)</span>
+        <span class="nav-sub">Ranking Top 5, #5 vs #6 y Azar</span>
+      </button>
+      <button class="nav-item" role="tab" aria-selected="false" aria-controls="tab-corpus" data-tab="corpus">
+        <span class="nav-title">2. Explorador del Corpus</span>
+        <span class="nav-sub">600 quipus, cuerdas y cortes</span>
+      </button>
+      <button class="nav-item" role="tab" aria-selected="false" aria-controls="tab-huanuco" data-tab="huanuco">
+        <span class="nav-title">3. Modelo Huánuco (1549)</span>
+        <span class="nav-sub">Referencia QU10001 y Visita</span>
+      </button>
+      <button class="nav-item" role="tab" aria-selected="false" aria-controls="tab-glossary" data-tab="glossary">
+        <span class="nav-title">4. Glosario Ascher</span>
+        <span class="nav-sub">Códigos, colores y abreviaturas</span>
+      </button>
+      <div class="sidebar-footer">
+        <button id="openSqlAuditShortcut" type="button" class="btn-sm" aria-haspopup="dialog" style="width:100%;justify-content:flex-start;">Auditoría SQL (Solo lectura)</button>
+      </div>
+    </aside>
+
+    <main class="content-area">
+      <section id="tab-corpus" class="hidden">
       <div class="split">
         <div class="card">
           <div class="controls">
@@ -385,12 +766,13 @@
         </div>
 
         <div class="card" id="quipuDetail">
-          <div style="color:var(--muted);">Selecciona un quipu de la lista para visualizar sus cuerdas, colores Ascher y valores.</div>
+          <div id="top5QuickBar" class="filter-chips" style="margin-top:0;"></div>
+          <div id="quipuDetailBody" style="color:var(--muted);">Selecciona un quipu de la lista o un candidato del Top 5 para visualizar sus cuerdas, colores Ascher, nudos y valores.</div>
         </div>
       </div>
     </section>
 
-    <section id="tab-challenge" class="hidden">
+    <section id="tab-challenge">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
@@ -399,11 +781,28 @@
               Evaluación reproducible sobre Valor, Posición/Grupos y Color Ascher (sin tratar <code>NULL</code> como 0).
             </div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <label style="font-size:0.82rem;color:var(--muted);">Umbral mínimo (Nivel 1):
-              <input id="minScoreInput" type="number" min="0" max="100" value="55" style="width:70px;display:inline-block;" />
+              <input id="minScoreInput" type="number" min="0" max="100" value="55" style="width:74px;display:inline-block;" />
             </label>
-            <button id="runAnalysisBtn" class="btn-primary">Recalcular análisis</button>
+            <button id="runAnalysisBtn" type="button" class="btn-primary">Recalcular análisis</button>
+            <button id="validateTop5Btn" type="button" class="btn-secondary">Validar Top 5 (Nivel 3)</button>
+            <a id="exportCsvLink" href="{{ url('/api/analysis/export?minScore=55') }}" class="btn-secondary">Exportar CSV (600)</a>
+          </div>
+        </div>
+
+        <div class="guide-grid" id="guideQuestionsGrid">
+          <div class="guide-card">
+            <div class="q-title">Pregunta I · Patrones Compatibles</div>
+            <div style="color:var(--muted);">¿Qué quipus replican la bipartición numérica, grupos y contraste cromático de Huánuco sin imputar <code>NULL = 0</code>?</div>
+          </div>
+          <div class="guide-card q2">
+            <div class="q-title">Pregunta II · Top 5 y #5 vs #6</div>
+            <div style="color:var(--muted);">¿Cuáles son los 5 mejores candidatos y qué factor matemático separa al puesto #5 del #6?</div>
+          </div>
+          <div class="guide-card q3">
+            <div class="q-title">Pregunta III · Prueba contra el Azar</div>
+            <div style="color:var(--muted);">¿Las coincidencias superan al azar al permutar cuerdas con semilla determinista (<em>p ≤ 0.05</em>)?</div>
           </div>
         </div>
 
@@ -463,56 +862,45 @@
 
     <section id="tab-huanuco" class="hidden">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
-          <h2 style="margin:0;">Ficha de Referencia: Quipu de Huánuco (QU10001)</h2>
-          <span style="font-size:0.82rem;color:var(--muted);">26 cuerdas de nivel 1 y 2 subsidiarias (#3.1, #4.1) · 7 grupos espaciados</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h2 style="margin:0;">Ficha de Referencia: Quipu de Huánuco (QU10001)</h2>
+            <span style="font-size:0.82rem;color:var(--muted);">26 cuerdas de nivel 1 + 2 subsidiarias (#3.1, #4.1) · Visita a los Chupaychos (1549)</span>
+          </div>
+          <button id="toggleOfficialPlateBtn" type="button" class="btn-secondary">Ver lámina oficial (Open Quipu)</button>
+        </div>
+        <div class="filter-chips" id="huanucoScopeFilters" role="group" aria-label="Filtrar cuerdas por ámbito histórico 1549">
+          <span style="font-size:0.78rem;color:var(--muted);font-weight:600;">Ámbito Visita 1549:</span>
+          <button type="button" class="chip active" data-scope="all">Todas (26)</button>
+          <button type="button" class="chip" data-scope="cuzco">Cuzco / Élite Inca</button>
+          <button type="button" class="chip" data-scope="frontera">Frontera Militar (Chachapoyas / Quito)</button>
+          <button type="button" class="chip" data-scope="huanuco">Huánuco Pampa / Tampu</button>
+          <button type="button" class="chip" data-scope="local">Tributo / Territorio Local</button>
         </div>
         <div class="huanuco-summary" id="huanucoSummary"></div>
         <div class="huanuco-board" id="huanucoCanvas"></div>
+        <div id="officialPlateBox" class="official-plate hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.82rem;color:var(--muted);">
+            <strong>Lámina de referencia oficial · Open Quipu / QU1001</strong>
+            <span>Fuente: Murra (1982, 1983) · World History Commons (1549)</span>
+          </div>
+          <img src="{{ asset('images/huanuco-qu10001.png') }}" alt="Diagrama oficial del Quipu de Huánuco QU1001" loading="lazy" />
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:0.78rem;color:var(--muted);">
           <div>
-            <code>#</code> = orden registrado · <strong>Negrita</strong> = valor total · Letras = código de color Ascher ·
-            Las distancias en cm son ilustrativas para el modelo. Las subsidiarias #3.1 y #4.1 no se incluyen en los subtotales.
+            <code>#</code> = orden registrado · <strong>Negrita</strong> = valor total · Letras = color Ascher ·
+            Pasa el cursor o toca una cuerda para ver su prestación en la <strong>Visita de 1549</strong>. Las subsidiarias #3.1 y #4.1 no se incluyen en los subtotales.
           </div>
           <div id="huanucoLegend" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
         </div>
         <div style="max-height:46vh;overflow:auto;margin-top:14px;">
           <table>
             <thead>
-              <tr><th>Cuerda</th><th>Nivel</th><th>Color Ascher</th><th>Valor</th><th>Tramo comparado</th></tr>
+              <tr><th>Cuerda</th><th>Nivel</th><th>Color Ascher</th><th>Valor</th><th>Tramo</th><th>Prestación Chupaychu (Visita 1549)</th><th>Destino</th></tr>
             </thead>
             <tbody id="huanucoTable"></tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <section id="tab-queries" class="hidden">
-      <div class="card">
-        <h2 style="margin-top:0;">Consultas oficiales incluidas en la tabla <code>consultas_ejemplo</code></h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" id="queryButtons"></div>
-        <pre id="querySql"></pre>
-        <div style="max-height:55vh;overflow:auto;" id="queryResults"></div>
-      </div>
-    </section>
-
-    <section id="tab-sql" class="hidden">
-      <div class="card">
-        <h2 style="margin-top:0;">Consola SQL Visual (solo lectura)</h2>
-        <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
-          Ejecuta consultas <code>SELECT</code> directo en el navegador sin usar la terminal.
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;" id="sqlPresets"></div>
-        <textarea id="sqlInput" rows="5" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:0.88rem;padding:10px;border:1px solid var(--border);border-radius:8px;">SELECT posicion, color, valor, estado_valor
-FROM reto_color_valor_posicion
-WHERE codigo_qu = 'QU0291' AND codigo_kh = 'KH0304'
-ORDER BY posicion, cuerda_uid
-LIMIT 8;</textarea>
-        <div style="display:flex;gap:10px;align-items:center;margin:10px 0;">
-          <button id="runSqlBtn" style="background:var(--accent);color:#fff;border:none;padding:9px 18px;border-radius:7px;font-weight:600;cursor:pointer;">Ejecutar consulta</button>
-          <span id="sqlStatus" style="font-size:0.84rem;color:var(--muted);"></span>
-        </div>
-        <div style="max-height:52vh;overflow:auto;" id="sqlResults"></div>
       </div>
     </section>
 
@@ -527,8 +915,109 @@ LIMIT 8;</textarea>
         </div>
         <div id="glossaryContent"></div>
       </div>
+
     </section>
-  </main>
+    </main>
+  </div>
+
+  <div id="cordTooltip" class="cord-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <dialog id="methodologyDialog" class="methodology-dialog" aria-labelledby="methodologyTitle">
+    <div class="dialog-head">
+      <h3 id="methodologyTitle" style="margin:0;">Metodología, Reglas y Transparencia (Hackatón Quipu 2026)</h3>
+      <button id="closeMethodologyBtn" type="button" class="btn-sm">Cerrar</button>
+    </div>
+    <div class="dialog-body">
+      <p style="margin-top:0;color:var(--muted);">
+        Esta solución responde de manera determinista y auditable a las <strong>3 preguntas guía</strong> sobre el corpus Open Khipu Repository 2.1.0 (600 quipus, 52,706 cuerdas; el ranking evalúa las 37,526 cuerdas colgantes) y el modelo etnohistórico de Huánuco (<code>QU10001</code>).
+      </p>
+      <h4>1. Reglas de Integridad de Datos (No imputación)</h4>
+      <ul>
+        <li><strong><code>NULL ≠ 0</code>:</strong> Una cuerda sin valor numérico indica dato faltante o ilegible (<code>estado_valor</code>), nunca cero.</li>
+        <li><strong>Umbral de evaluabilidad:</strong> Solo se evalúan quipus con al menos <strong>6 cuerdas con valor numérico</strong> y suma total &gt; 0. Los demás se reportan explícitamente en el conteo de no evaluables.</li>
+        <li><strong>No forzar coincidencias:</strong> Las compatibilidades representan afinidad estructural/cromática con el género de Huánuco, no una traducción literal de contenido.</li>
+      </ul>
+      <h4>2. Ponderación Transparente (100 puntos)</h4>
+      <ul>
+        <li><strong>Balance entre 2 bloques contiguos (35 pts):</strong> Cercanía del corte óptimo <code>Bloque A | Bloque B</code> a una proporción 50/50.</li>
+        <li><strong>Estructura de grupos (25 pts):</strong> Presencia de múltiples <code>grupo_ordinal</code> en ambos bloques y alineación del corte con frontera de grupo.</li>
+        <li><strong>Patrón cromático Ascher (20 pts):</strong> Cobertura de color, contraste de paleta entre bloques (distancia Jaccard) y series consecutivas de 3+ cuerdas del mismo color.</li>
+        <li><strong>Completitud numérica (20 pts):</strong> Proporción de cuerdas con valor registrado (penaliza presencia de <code>NULL</code>).</li>
+      </ul>
+      <h4>3. Validación Estadística (Nivel 3 · Permutación Determinista)</h4>
+      <ul>
+        <li>Se mezclan aleatoriamente las cuerdas manteniendo juntas las propiedades <code>(valor, color)</code> de cada cuerda con semilla determinista (<code>Mt19937</code> derivada de <code>codigo_qu | iteraciones</code>) para garantizar 100% de reproducibilidad.</li>
+        <li>Se calcula el <em>p-value</em> empírico <code>(k + 1) / (N + 1)</code> para demostrar si la estructura observada supera al azar (<code>p ≤ 0.05</code>).</li>
+      </ul>
+      <h4>4. Fuentes Etnohistóricas y Transparencia de IA (Secciones 8 y 9)</h4>
+      <ul>
+        <li><strong>Fuentes históricas:</strong> Visita de 1549 a los Chupaychos (<em>World History Commons</em>) y John V. Murra (1982, <em>The Mit'a Obligations of Ethnic Groups to the Inka State</em>; 1983, <em>La mit'a al Tawantinsuyu</em>).</li>
+        <li>Las bases del corpus (<code>quipus_large.sqlite</code>, <code>quipus_hackathon.sqlite</code>) permanecen excluidas del repositorio público y se consultan en solo lectura.</li>
+        <li>Se emplearon herramientas de asistencia con IA para la arquitectura Laravel 12, refactorización UX/UI y pruebas automatizadas; todas las reglas matemáticas son deterministas y auditables en <code>app/Services/HuanucoAnalysisService.php</code>.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog id="sqlAuditDialog" class="methodology-dialog sql-dialog" aria-labelledby="sqlAuditTitle">
+    <div class="dialog-head">
+      <div>
+        <h3 id="sqlAuditTitle" style="margin:0;">Auditoría Técnica SQL</h3>
+        <div style="font-size:0.8rem;color:var(--muted);">Solo lectura · Para evaluadores y desarrolladores</div>
+      </div>
+      <div class="head-actions">
+        <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> abre · <kbd>Esc</kbd> cierra</span>
+        <button id="closeSqlAuditBtn" type="button" class="btn-sm">Cerrar</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <div style="padding:12px 14px;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;font-size:0.84rem;">
+        <strong>Guía de Tablas y Variables del Sistema:</strong>
+        <p style="margin:6px 0 8px;color:var(--muted);">
+          Los datos provienen de la base extensa oficial del concurso <code>quipus_large.sqlite</code> (esquema OKR: <code>quipu</code>, <code>cord</code>, <code>okr_*</code>), expuesta también con las vistas en español de abajo. Las métricas de puntaje (<code>score</code>, <code>balance_score</code>, <code>split_index</code>, <code>p_value</code>) son calculadas por nuestro motor en PHP.
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;">
+          <div>
+            <code>quipus</code><br>
+            <span style="color:var(--muted);font-size:0.78rem;"><code>codigo_qu</code>, <code>codigos_kh</code>, <code>alias</code>, <code>museo</code>, <code>procedencia</code>, <code>cuerdas_colgantes</code>, <code>cuerdas_subsidiarias</code></span>
+          </div>
+          <div>
+            <code>reto_color_valor_posicion</code> (vista · solo colgantes)<br>
+            <span style="color:var(--muted);font-size:0.78rem;"><code>codigo_qu</code>, <code>codigo_kh</code>, <code>cuerda_uid</code>, <code>posicion</code>, <code>grupo_ordinal</code>, <code>color</code>, <code>valor</code>, <code>estado_valor</code>, <code>n_nudos</code>, <code>longitud_cm</code></span>
+          </div>
+          <div>
+            <code>cuerdas</code> (todos los niveles)<br>
+            <span style="color:var(--muted);font-size:0.78rem;">mismas columnas + <code>nivel</code> (1 colgante, 2+ subsidiaria, &lt;0 superior), <code>cuerda_padre_uid</code>, <code>conexion_estado</code></span>
+          </div>
+          <div>
+            <code>catalogo_colores</code> &amp; tablas crudas<br>
+            <span style="color:var(--muted);font-size:0.78rem;"><code>codigo</code>, <code>descripcion</code>, <code>r, g, b</code> · <code>cord</code>, <code>okr_cord</code>, <code>okr_knot</code>, <code>okr_cord_cluster</code></span>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:0 0 8px;">Consultas oficiales (<code>consultas_ejemplo</code>)</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;" id="queryButtons"></div>
+      <pre id="querySql" class="hidden"></pre>
+      <div style="max-height:38vh;overflow:auto;margin-bottom:18px;" id="queryResults"></div>
+
+      <h3 style="margin:0 0 6px;">Consola SQL Visual (solo lectura)</h3>
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
+        Ejecuta consultas <code>SELECT</code> / <code>WITH</code> / <code>PRAGMA table_info</code> directo en el navegador.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;" id="sqlPresets"></div>
+      <textarea id="sqlInput" class="sql-editor" rows="5" style="width:100%;font-size:0.88rem;padding:10px;border:1px solid var(--border);border-radius:8px;">SELECT posicion, color, valor, estado_valor
+FROM reto_color_valor_posicion
+WHERE codigo_qu = 'QU0291' AND codigo_kh = 'KH0304'
+ORDER BY posicion, cuerda_uid
+LIMIT 8;</textarea>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+        <button id="runSqlBtn" type="button" class="btn-primary">Ejecutar consulta (Ctrl+Enter)</button>
+        <button id="copySqlBtn" type="button" class="btn-secondary">Copiar SQL</button>
+        <span id="sqlStatus" style="font-size:0.84rem;color:var(--muted);"></span>
+      </div>
+      <div style="max-height:48vh;overflow:auto;" id="sqlResults"></div>
+    </div>
+  </dialog>
 
   <script>
     const API_BASE = @json(url('/api'));
@@ -537,6 +1026,108 @@ LIMIT 8;</textarea>
     let allQuipus = [];
     let glossaryData = [];
     let allColorsList = [];
+    let activeQuipuCode = null;
+    let quipuAbortController = null;
+    let searchDebounceTimer = null;
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function animateWithGsap(fn) {
+      if (typeof window.gsap === 'undefined') return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      fn(window.gsap);
+    }
+
+    function syncUrlParams(updates) {
+      const url = new URL(window.location.href);
+      Object.entries(updates).forEach(([k, v]) => {
+        if (v === null || v === undefined || v === '') url.searchParams.delete(k);
+        else url.searchParams.set(k, String(v));
+      });
+      window.history.replaceState({}, '', url);
+    }
+
+    function debounce(fn, delay = 250) {
+      return (...args) => {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => fn(...args), delay);
+      };
+    }
+
+    // Tooltip flotante accesible para cuerdas
+    const cordTooltip = document.getElementById('cordTooltip');
+    function showCordTooltip(target, html) {
+      cordTooltip.innerHTML = html;
+      cordTooltip.classList.add('visible');
+      cordTooltip.setAttribute('aria-hidden', 'false');
+      const rect = target.getBoundingClientRect();
+      const top = Math.max(8, rect.top - cordTooltip.offsetHeight - 8);
+      const left = Math.min(window.innerWidth - cordTooltip.offsetWidth - 12, Math.max(8, rect.left + rect.width / 2 - cordTooltip.offsetWidth / 2));
+      cordTooltip.style.top = `${top}px`;
+      cordTooltip.style.left = `${left}px`;
+    }
+    function hideCordTooltip() {
+      cordTooltip.classList.remove('visible');
+      cordTooltip.setAttribute('aria-hidden', 'true');
+    }
+    document.addEventListener('mouseover', (e) => {
+      const el = e.target.closest('[data-tooltip]');
+      if (el) showCordTooltip(el, el.dataset.tooltip);
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest('[data-tooltip]')) hideCordTooltip();
+    });
+    document.addEventListener('focusin', (e) => {
+      const el = e.target.closest('[data-tooltip]');
+      if (el) showCordTooltip(el, el.dataset.tooltip);
+    });
+    document.addEventListener('focusout', (e) => {
+      if (e.target.closest('[data-tooltip]')) hideCordTooltip();
+    });
+
+    // Modal de Metodología y Transparencia
+    const methodologyDialog = document.getElementById('methodologyDialog');
+    document.getElementById('openMethodologyBtn').addEventListener('click', () => {
+      if (typeof methodologyDialog.showModal === 'function') methodologyDialog.showModal();
+    });
+    document.getElementById('closeMethodologyBtn').addEventListener('click', () => methodologyDialog.close());
+    methodologyDialog.addEventListener('click', (e) => {
+      if (e.target === methodologyDialog) methodologyDialog.close();
+    });
+
+    // Modal de Auditoría SQL (accesible desde cabecera, barra lateral, atajo y ?audit=sql)
+    const sqlAuditDialog = document.getElementById('sqlAuditDialog');
+    function openSqlAudit() {
+      if (sqlAuditDialog.open) return;
+      if (methodologyDialog.open) methodologyDialog.close();
+      if (typeof sqlAuditDialog.showModal === 'function') sqlAuditDialog.showModal();
+      else sqlAuditDialog.setAttribute('open', '');
+      syncUrlParams({ audit: 'sql' });
+      document.getElementById('sqlInput').focus();
+    }
+    function closeSqlAudit() {
+      if (sqlAuditDialog.open) sqlAuditDialog.close();
+    }
+    sqlAuditDialog.addEventListener('close', () => syncUrlParams({ audit: null }));
+    sqlAuditDialog.addEventListener('click', (e) => {
+      if (e.target === sqlAuditDialog) closeSqlAudit();
+    });
+    document.getElementById('closeSqlAuditBtn').addEventListener('click', closeSqlAudit);
+    document.getElementById('openSqlAuditBtn').addEventListener('click', openSqlAudit);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'K' || e.key === 'k')) {
+        e.preventDefault();
+        sqlAuditDialog.open ? closeSqlAudit() : openSqlAudit();
+      }
+    });
 
     function singleColorCss(token) {
       if (!token) return '#ddd6c7';
@@ -552,15 +1143,12 @@ LIMIT 8;</textarea>
       const c1 = singleColorCss(tokens[0]);
       const c2 = singleColorCss(tokens[1]);
       if (code.includes('-')) {
-        // Barber pole / helicoidal
         return `repeating-linear-gradient(135deg, ${c1} 0px, ${c1} 5px, ${c2} 5px, ${c2} 10px)`;
       }
       if (code.includes(':')) {
-        // Mottled / moteado
         return `repeating-linear-gradient(0deg, ${c1} 0px, ${c1} 3px, ${c2} 3px, ${c2} 5px)`;
       }
       if (code.includes('%')) {
-        // With element / con elemento
         return `linear-gradient(90deg, ${c1} 0%, ${c1} 68%, ${c2} 68%, ${c2} 100%)`;
       }
       return `linear-gradient(180deg, ${c1} 0%, ${c1} 50%, ${c2} 50%, ${c2} 100%)`;
@@ -569,7 +1157,7 @@ LIMIT 8;</textarea>
     function describeColorCode(code) {
       if (!code) return 'Sin color registrado';
       let pattern = '';
-      if (code.includes('-')) pattern = ' [Helicoidal / poste de barbero (-)]';
+      if (code.includes('-')) pattern = ' [Helicoidal (-)]';
       else if (code.includes(':')) pattern = ' [Moteado (:)]';
       else if (code.includes('%')) pattern = ' [Con elemento (%)]';
       const tokens = code.split(/[:\-\/%]/).map((t) => t.trim()).filter(Boolean);
@@ -578,49 +1166,137 @@ LIMIT 8;</textarea>
     }
 
     function renderColorSwatch(code) {
-      return `<span class="swatch" title="${describeColorCode(code)}" style="background:${getCssColor(code)}"></span>`;
+      return `<span class="swatch" title="${escapeHtml(describeColorCode(code))}" style="background:${getCssColor(code)}"></span>`;
     }
 
     let challengeLoaded = false;
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab').forEach((b) => {
-        b.classList.toggle('active', b.dataset.tab === tabId);
+    const TAB_IDS = ['challenge', 'corpus', 'huanuco', 'glossary'];
+
+    function switchTab(tabId, updateUrl = true) {
+      // Enlaces antiguos (?tab=sql / ?tab=queries): la auditoría ahora es un modal.
+      if (tabId === 'queries' || tabId === 'sql') {
+        tabId = 'challenge';
+        openSqlAudit();
+      }
+      if (!TAB_IDS.includes(tabId)) tabId = 'challenge';
+
+      document.querySelectorAll('.sidebar .nav-item').forEach((b) => {
+        const isActive = b.dataset.tab === tabId;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', isActive ? 'true' : 'false');
       });
-      ['corpus', 'challenge', 'huanuco', 'queries', 'sql', 'glossary'].forEach((id) => {
-        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tabId);
+      TAB_IDS.forEach((id) => {
+        const el = document.getElementById(`tab-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tabId);
       });
+      const activeSection = document.getElementById(`tab-${tabId}`);
+      if (activeSection) {
+        animateWithGsap((g) => g.fromTo(activeSection, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' }));
+      }
+
+      if (updateUrl) syncUrlParams({ tab: tabId });
       if (tabId === 'challenge' && !challengeLoaded) {
         challengeLoaded = true;
         loadChallengeAnalysis();
       }
     }
 
-    document.querySelectorAll('.tab').forEach((btn) => {
+    const tabButtons = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+    tabButtons.forEach((btn, idx) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+          const nextIdx = forward
+            ? (idx + 1) % tabButtons.length
+            : (idx - 1 + tabButtons.length) % tabButtons.length;
+          tabButtons[nextIdx].focus();
+          switchTab(tabButtons[nextIdx].dataset.tab);
+        }
+      });
     });
 
+    document.getElementById('openSqlAuditShortcut')?.addEventListener('click', openSqlAudit);
+
     async function init() {
-      const res = await fetch(`${API_BASE}/summary`);
-      const data = await res.json();
-      allColorsList = data.colors || [];
-      allColorsList.forEach((c) => { colorMap[c.codigo] = c; });
-      glossaryData = data.glossary || [];
+      try {
+        const res = await fetch(`${API_BASE}/summary`);
+        const data = await res.json();
+        allColorsList = data.colors || [];
+        allColorsList.forEach((c) => { colorMap[c.codigo] = c; });
+        glossaryData = data.glossary || [];
 
-      const s = data.stats;
-      const pctVal = ((s.cuerdas_con_valor / s.total_cuerdas) * 100).toFixed(1);
-      const pctCol = ((s.cuerdas_con_color / s.total_cuerdas) * 100).toFixed(1);
-      document.getElementById('statsBar').innerHTML = `
-        <div class="stat"><strong>${s.total_quipus}</strong> quipus</div>
-        <div class="stat"><strong>${s.total_cuerdas.toLocaleString()}</strong> cuerdas colgantes</div>
-        <div class="stat"><strong>${pctVal}%</strong> con valor numérico (el resto es <code>NULL</code>, no 0)</div>
-        <div class="stat"><strong>${pctCol}%</strong> con código de color</div>
-        <div class="stat"><strong>${s.total_colores}</strong> colores Ascher en catálogo</div>
-      `;
+        const s = data.stats;
+        const pctVal = ((s.cuerdas_con_valor / s.total_cuerdas) * 100).toFixed(1);
+        const pctCol = ((s.cuerdas_con_color / s.total_cuerdas) * 100).toFixed(1);
+        document.getElementById('statsBar').innerHTML = `
+          <div class="stat"><strong>${s.total_quipus}</strong><span>quipus en el corpus</span></div>
+          <div class="stat"><strong>${s.total_cuerdas.toLocaleString()}</strong><span>cuerdas en todos los niveles</span></div>
+          <div class="stat"><strong>${pctVal}%</strong><span>con valor numérico · resto <code>NULL</code>, no 0</span></div>
+          <div class="stat"><strong>${pctCol}%</strong><span>con código de color</span></div>
+          <div class="stat"><strong>${s.total_colores}</strong><span>colores Ascher en catálogo</span></div>
+        `;
 
-      renderHuanuco(data.huanuco, data.huanucoSpacing || []);
-      renderQueryButtons(data.queries);
-      renderGlossary();
-      await loadQuipus();
+        renderHuanuco(data.huanuco, data.huanucoSpacing || []);
+        renderQueryButtons(data.queries);
+        renderGlossary();
+
+        const params = new URLSearchParams(window.location.search);
+        const urlMinScore = params.get('minScore');
+        if (urlMinScore !== null && !Number.isNaN(Number(urlMinScore))) {
+          document.getElementById('minScoreInput').value = Math.max(0, Math.min(100, Number(urlMinScore)));
+        }
+        const urlQu = params.get('qu');
+        if (urlQu) activeQuipuCode = urlQu;
+
+        await loadQuipus();
+        if (activeQuipuCode) {
+          await loadQuipuDetail(activeQuipuCode);
+        }
+
+        const urlTab = params.get('tab') || 'challenge';
+        switchTab(urlTab, false);
+        if (params.get('audit') === 'sql') openSqlAudit();
+
+        loadTop5QuickBar();
+
+        animateWithGsap((g) => {
+          const tl = g.timeline({ defaults: { ease: 'power2.out' } });
+          tl.fromTo('header', { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.28 })
+            .fromTo('.stats-bar .stat', { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.22, stagger: 0.04 }, '-=0.12');
+        });
+      } catch (e) {
+        document.getElementById('statsBar').innerHTML = `<span style="color:#b5473c;">Error al cargar resumen inicial: ${escapeHtml(e.message)}</span>`;
+      }
+    }
+
+    async function loadTop5QuickBar() {
+      const bar = document.getElementById('top5QuickBar');
+      if (!bar) return;
+      try {
+        const res = await fetch(`${API_BASE}/analysis/overview?minScore=55`);
+        const data = await res.json();
+        const top5 = data.top5 || [];
+        if (!top5.length) return;
+        bar.innerHTML = `
+          <span style="font-size:0.76rem;color:var(--muted);font-weight:700;">Top 5 Huánuco:</span>
+          ${top5.map((c, idx) => `
+            <button type="button" class="chip ${activeQuipuCode === c.codigo_qu ? 'active' : ''}" data-quick-qu="${escapeHtml(c.codigo_qu)}">
+              #${idx + 1} ${escapeHtml(c.codigo_qu)} (${c.score} pts)
+            </button>
+          `).join('')}
+        `;
+        bar.querySelectorAll('[data-quick-qu]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            bar.querySelectorAll('.chip').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadQuipuDetail(btn.dataset.quickQu);
+          });
+        });
+      } catch {
+        // Opcional, no bloquea el explorador
+      }
     }
 
     function renderHuanuco(rows, spacingRows) {
@@ -682,21 +1358,30 @@ LIMIT 8;</textarea>
           const h = Math.max(42, Math.min(145, Math.sqrt(r.valor) * 6.5));
           const border = r.tramo_comparado === 'estatal' ? '#1f5c6e' : r.tramo_comparado === 'local' ? '#8c5a1a' : '#8a8377';
           const subs = subsByParent[String(r.cuerda)] || [];
-          const subsHtml = subs.map((s) => `
-            <div class="subsidiary-branch" title="Subsidiaria #${s.cuerda} | ${s.color_ascher} | Valor: ${s.valor} | Fuera del subtotal">
-              <div class="cord-pos">#${s.cuerda}</div>
-              <div class="cord-line" style="height:36px;width:7px;background:${getCssColor(s.color_ascher)};outline:1.5px solid #8a8377;"></div>
-              <div class="cord-val">${s.valor}</div>
-              <div class="cord-color-code">${s.color_ascher}</div>
-            </div>
-          `).join('');
+          const subsHtml = subs.map((s) => {
+            const subTip = `<div><strong>Subsidiaria #${escapeHtml(s.cuerda)}</strong> · Valor: ${escapeHtml(s.valor)} (${escapeHtml(s.color_ascher)})</div><div>${escapeHtml(s.servicio_1549 || 'Fuera de subtotal')}</div>`;
+            return `
+              <div class="subsidiary-branch" data-tooltip="${escapeHtml(subTip)}">
+                <div class="cord-pos">#${escapeHtml(s.cuerda)}</div>
+                <div class="cord-line" style="height:36px;width:7px;background:${getCssColor(s.color_ascher)};outline:1.5px solid #8a8377;"></div>
+                <div class="cord-val">${escapeHtml(s.valor)}</div>
+                <div class="cord-color-code">${escapeHtml(s.color_ascher)}</div>
+              </div>
+            `;
+          }).join('');
+
+          const cordTip = `
+            <div><strong>Cuerda #${escapeHtml(r.cuerda)}</strong> · Valor: <strong>${escapeHtml(r.valor)}</strong> · Color: ${escapeHtml(r.color_ascher)}</div>
+            <div style="margin-top:3px;">${escapeHtml(r.servicio_1549 || '')}</div>
+            <div style="margin-top:2px;opacity:0.85;">Destino: <strong>${escapeHtml(r.destino_1549 || '')}</strong> · Tramo: ${escapeHtml(r.tramo_comparado)}</div>
+          `;
 
           return `
-            <div class="cord-wrap" title="Cuerda #${r.cuerda} | ${r.color_ascher} | Valor: ${r.valor} | ${r.tramo_comparado}">
-              <div class="cord-pos">#${r.cuerda}</div>
+            <div class="cord-wrap" tabindex="0" data-scope="${escapeHtml(r.ambito_1549 || 'local')}" data-tooltip="${escapeHtml(cordTip)}">
+              <div class="cord-pos">#${escapeHtml(r.cuerda)}</div>
               <div class="cord-line" style="height:${h}px;background:${getCssColor(r.color_ascher)};outline:2px solid ${border};"></div>
-              <div class="cord-val">${r.valor}</div>
-              <div class="cord-color-code">${r.color_ascher}</div>
+              <div class="cord-val">${escapeHtml(r.valor)}</div>
+              <div class="cord-color-code">${escapeHtml(r.color_ascher)}</div>
               ${subsHtml}
             </div>
           `;
@@ -728,14 +1413,40 @@ LIMIT 8;</textarea>
         const isSub = String(r.cuerda).includes('.');
         return `
           <tr>
-            <td><strong>#${r.cuerda}</strong></td>
+            <td><strong>#${escapeHtml(r.cuerda)}</strong></td>
             <td>${isSub ? '<span style="color:var(--muted);">Subsidiaria</span>' : 'Nivel 1'}</td>
-            <td>${renderColorSwatch(r.color_ascher)} ${r.color_ascher}</td>
-            <td><strong>${r.valor}</strong></td>
-            <td><span class="pill ${r.tramo_comparado}">${r.tramo_comparado}</span></td>
+            <td>${renderColorSwatch(r.color_ascher)} ${escapeHtml(r.color_ascher)}</td>
+            <td><strong>${escapeHtml(r.valor)}</strong></td>
+            <td><span class="pill ${escapeHtml(r.tramo_comparado)}">${escapeHtml(r.tramo_comparado)}</span></td>
+            <td style="font-size:0.8rem;">${escapeHtml(r.servicio_1549 || '—')}</td>
+            <td style="font-size:0.78rem;color:var(--muted);">${escapeHtml(r.destino_1549 || '—')}</td>
           </tr>
         `;
       }).join('');
+
+      document.querySelectorAll('#huanucoScopeFilters .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#huanucoScopeFilters .chip').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const scope = btn.dataset.scope;
+          document.querySelectorAll('#huanucoCanvas .cord-wrap').forEach((el) => {
+            el.classList.toggle('dimmed', scope !== 'all' && el.dataset.scope !== scope);
+          });
+        });
+      });
+
+      const plateBtn = document.getElementById('toggleOfficialPlateBtn');
+      const plateBox = document.getElementById('officialPlateBox');
+      if (plateBtn && plateBox && !plateBtn.dataset.bound) {
+        plateBtn.dataset.bound = '1';
+        plateBtn.addEventListener('click', () => {
+          const isHidden = plateBox.classList.toggle('hidden');
+          plateBtn.textContent = isHidden ? 'Ver lámina oficial (Open Quipu)' : 'Ocultar lámina oficial';
+          if (!isHidden) {
+            animateWithGsap((g) => g.fromTo(plateBox, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' }));
+          }
+        });
+      }
     }
 
     function renderQueryButtons(queries) {
@@ -752,7 +1463,9 @@ LIMIT 8;</textarea>
     async function runExampleQuery(title) {
       const res = await fetch(`${API_BASE}/example-query?title=${encodeURIComponent(title)}`);
       const data = await res.json();
-      document.getElementById('querySql').textContent = data.sql;
+      const pre = document.getElementById('querySql');
+      pre.classList.remove('hidden');
+      pre.textContent = data.sql;
       if (!data.results.length) {
         document.getElementById('queryResults').innerHTML = '<p>Sin resultados.</p>';
         return;
@@ -771,101 +1484,205 @@ LIMIT 8;</textarea>
     async function loadQuipus() {
       const q = document.getElementById('searchInput').value;
       const minCords = document.getElementById('minCordsInput').value;
-      const res = await fetch(`${API_BASE}/quipus?q=${encodeURIComponent(q)}&minCords=${minCords}`);
-      const data = await res.json();
-      allQuipus = data.items;
-      document.getElementById('listCount').textContent = `${data.total} quipus encontrados`;
+      if (quipuAbortController) quipuAbortController.abort();
+      quipuAbortController = new AbortController();
 
       const list = document.getElementById('quipuList');
-      list.innerHTML = data.items.slice(0, 200).map((item) => {
-        const pctV = item.cuerdas_registradas ? Math.round((item.con_valor / item.cuerdas_registradas) * 100) : 0;
-        const pctC = item.cuerdas_registradas ? Math.round((item.con_color / item.cuerdas_registradas) * 100) : 0;
-        return `
-          <div class="quipu-item" data-qu="${item.codigo_qu}">
-            <div class="top">
-              <span>${item.codigo_qu} (${item.codigos_kh})</span>
-              <span>${item.cuerdas_colgantes} cuerdas</span>
-            </div>
-            <div class="meta">
-              ${item.alias ? `Alias: ${item.alias} · ` : ''}Valores: ${pctV}% · Colores: ${pctC}% · Suma: ${item.suma_valores_disponibles.toLocaleString()}
-            </div>
-            <div class="meta">${item.procedencia || item.museo || 'Sin procedencia'}</div>
-          </div>
-        `;
-      }).join('');
-
-      list.querySelectorAll('.quipu-item').forEach((el) => {
-        el.addEventListener('click', () => {
-          list.querySelectorAll('.quipu-item').forEach((i) => i.classList.remove('active'));
-          el.classList.add('active');
-          loadQuipuDetail(el.dataset.qu);
+      try {
+        const res = await fetch(`${API_BASE}/quipus?q=${encodeURIComponent(q)}&minCords=${minCords}`, {
+          signal: quipuAbortController.signal,
         });
-      });
+        const data = await res.json();
+        allQuipus = data.items;
+        document.getElementById('listCount').textContent = `${data.total} quipus encontrados`;
+
+        if (!data.items.length) {
+          list.innerHTML = '<div style="padding:14px;color:var(--muted);font-size:0.85rem;">No hay quipus que coincidan con el filtro actual.</div>';
+          return;
+        }
+
+        list.innerHTML = data.items.slice(0, 200).map((item) => {
+          const pctV = item.cuerdas_registradas ? Math.round((item.con_valor / item.cuerdas_registradas) * 100) : 0;
+          const pctC = item.cuerdas_registradas ? Math.round((item.con_color / item.cuerdas_registradas) * 100) : 0;
+          const isActive = activeQuipuCode === item.codigo_qu;
+          return `
+            <div class="quipu-item ${isActive ? 'active' : ''}" data-qu="${escapeHtml(item.codigo_qu)}" tabindex="0" role="button">
+              <div class="top">
+                <span>${escapeHtml(item.codigo_qu)} (${escapeHtml(item.codigos_kh)})</span>
+                <span class="tabular">${item.cuerdas_colgantes} cuerdas</span>
+              </div>
+              <div class="meta">
+                ${item.alias ? `Alias: ${escapeHtml(item.alias)} · ` : ''}Valores: ${pctV}% · Colores: ${pctC}% · Suma: ${Number(item.suma_valores_disponibles || 0).toLocaleString()}
+              </div>
+              <div class="meta">${escapeHtml(item.procedencia || item.museo || 'Sin procedencia')}</div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('.quipu-item').forEach((el) => {
+          const selectItem = () => {
+            list.querySelectorAll('.quipu-item').forEach((i) => i.classList.remove('active'));
+            el.classList.add('active');
+            loadQuipuDetail(el.dataset.qu);
+          };
+          el.addEventListener('click', selectItem);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectItem();
+            }
+          });
+        });
+      } catch (e) {
+        if (e.name !== 'AbortError') {
+          list.innerHTML = `<div style="padding:12px;color:#b5473c;">Error al cargar lista: ${escapeHtml(e.message)}</div>`;
+        }
+      }
     }
 
     async function loadQuipuDetail(codigoQu) {
-      const res = await fetch(`${API_BASE}/quipu/${encodeURIComponent(codigoQu)}`);
-      const { quipu, cords } = await res.json();
-      const detail = document.getElementById('quipuDetail');
+      activeQuipuCode = codigoQu;
+      syncUrlParams({ qu: codigoQu });
 
-      const withVal = cords.filter((c) => c.valor !== null).length;
-      const withCol = cords.filter((c) => c.color).length;
-      const totalVal = cords.reduce((acc, c) => acc + (c.valor ?? 0), 0);
-      const groupSet = new Set(cords.map((c) => c.grupo_ordinal).filter((g) => g !== null && g !== undefined));
+      const activeItem = document.querySelector(`.quipu-item[data-qu="${CSS.escape(codigoQu)}"]`);
+      if (activeItem) {
+        document.querySelectorAll('.quipu-item').forEach((i) => i.classList.remove('active'));
+        activeItem.classList.add('active');
+        activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
 
-      let lastGroup = null;
-      const cordsCanvasHtml = cords.map((c, idx) => {
-        const h = c.longitud_cm ? Math.max(36, Math.min(180, c.longitud_cm * 2.8)) : 70;
-        let divider = '';
-        if (c.grupo_ordinal !== null && c.grupo_ordinal !== undefined && c.grupo_ordinal !== lastGroup) {
-          if (idx > 0) {
-            divider = `<div class="group-divider"><span class="group-badge">G${c.grupo_ordinal}</span></div>`;
-          }
-          lastGroup = c.grupo_ordinal;
+      const detail = document.getElementById('quipuDetailBody');
+      detail.innerHTML = '<div style="padding:20px;color:var(--muted);">Cargando cuerdas y análisis del quipu...</div>';
+      document.querySelectorAll('#top5QuickBar .chip').forEach((b) => b.classList.toggle('active', b.dataset.quickQu === codigoQu));
+
+      try {
+        const res = await fetch(`${API_BASE}/quipu/${encodeURIComponent(codigoQu)}`);
+        if (!res.ok) {
+          detail.innerHTML = '<div style="color:#b5473c;font-weight:600;">Quipu no encontrado.</div>';
+          return;
         }
-        return `${divider}
-          <div class="cord-col" title="Pos ${c.posicion ?? '?'} | Grupo: ${c.grupo_ordinal ?? '-'} | Color: ${c.color || 'NULL'} | Valor: ${c.valor ?? 'NULL'} | Nudos: ${c.n_nudos}">
-            <div class="cord-pos">${c.posicion ?? '?'}</div>
-            <div class="cord-line" style="height:${h}px;background:${getCssColor(c.color)};"></div>
-            <div class="cord-val ${c.valor === null ? 'null' : ''}">${c.valor === null ? 'NULL' : c.valor}</div>
-            <div class="cord-color-code">${c.color || '—'}</div>
+        const { quipu, cords, analysis } = await res.json();
+
+        const withVal = cords.filter((c) => c.valor !== null).length;
+        const withCol = cords.filter((c) => c.color).length;
+        const totalVal = cords.reduce((acc, c) => acc + (c.valor ?? 0), 0);
+        const groupSet = new Set(cords.map((c) => c.grupo_ordinal).filter((g) => g !== null && g !== undefined));
+        const splitIdx = analysis && analysis.evaluable ? analysis.split_index : null;
+
+        let lastGroup = null;
+        const cordsCanvasHtml = cords.map((c, idx) => {
+          const h = c.longitud_cm ? Math.max(36, Math.min(180, c.longitud_cm * 2.8)) : 70;
+          let divider = '';
+          if (splitIdx !== null && idx === splitIdx) {
+            divider += `<div class="split-marker"><span class="split-badge">Corte A | B</span></div>`;
+          }
+          if (c.grupo_ordinal !== null && c.grupo_ordinal !== undefined && c.grupo_ordinal !== lastGroup) {
+            if (idx > 0 && idx !== splitIdx) {
+              divider += `<div class="group-divider"><span class="group-badge">G${escapeHtml(c.grupo_ordinal)}</span></div>`;
+            }
+            lastGroup = c.grupo_ordinal;
+          }
+          const blockClass = splitIdx !== null ? (idx < splitIdx ? 'block-a' : 'block-b') : '';
+          const knotsCount = Math.min(6, Math.max(0, Number(c.n_nudos || 0)));
+          const knotsHtml = Array.from({ length: knotsCount }, () => '<span class="knot-dot"></span>').join('');
+          const tooltipHtml = `
+            <div><strong>Cuerda Pos #${escapeHtml(c.posicion ?? '?')}</strong> · Grupo ${escapeHtml(c.grupo_ordinal ?? '—')}</div>
+            <div>Valor: <strong>${c.valor === null ? 'NULL (sin dato)' : escapeHtml(c.valor)}</strong> · Nudos: ${escapeHtml(c.n_nudos)}</div>
+            <div>Color: ${escapeHtml(describeColorCode(c.color))}</div>
+            ${splitIdx !== null ? `<div>Tramo modelo: <strong>${idx < splitIdx ? 'Bloque A' : 'Bloque B'}</strong></div>` : ''}
+          `;
+
+          return `${divider}
+            <div class="cord-col ${blockClass}" tabindex="0" data-tooltip="${escapeHtml(tooltipHtml)}">
+              <div class="cord-pos">${escapeHtml(c.posicion ?? '?')}</div>
+              <div class="cord-line" style="height:${h}px;background:${getCssColor(c.color)};">${knotsHtml}</div>
+              <div class="cord-val ${c.valor === null ? 'null' : ''}">${c.valor === null ? 'NULL' : escapeHtml(c.valor)}</div>
+              <div class="cord-color-code">${escapeHtml(c.color || '—')}</div>
+            </div>
+          `;
+        }).join('');
+
+        let analysisBannerHtml = '';
+        if (analysis) {
+          if (analysis.evaluable) {
+            analysisBannerHtml = `
+              <div class="analysis-banner">
+                <div>
+                  <strong>Compatibilidad Huánuco:</strong> <span class="badge">${analysis.score} / 100 pts</span>
+                  <span style="margin-left:8px;color:var(--muted);">
+                    <strong style="color:var(--estatal);">Bloque A:</strong> ${Number(analysis.block_a_sum).toLocaleString()} (${analysis.ratio_a}%) ·
+                    <strong style="color:var(--local);">Bloque B:</strong> ${Number(analysis.block_b_sum).toLocaleString()} ·
+                    Balance ${analysis.balance_score}/35 · Grupos ${analysis.structure_score}/25 · Color ${analysis.color_score}/20 · Completitud ${analysis.completeness_score}/20
+                  </span>
+                </div>
+                <button type="button" class="btn-sm" onclick="switchTab('challenge'); triggerPermutation('${escapeHtml(quipu.codigo_qu)}');">Validar Azar (Nivel 3)</button>
+              </div>
+            `;
+          } else {
+            analysisBannerHtml = `
+              <div class="analysis-banner" style="color:var(--muted);">
+                <span><strong>No evaluable en Reto Huánuco:</strong> ${escapeHtml(analysis.reason)}</span>
+              </div>
+            `;
+          }
+        }
+
+        const minimapHtml = cords.length > 0 ? `
+          <div class="minimap-wrap" title="Vista panorámica: azul = Bloque A, ámbar = Bloque B, rojo = dato NULL">
+            <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);margin-bottom:4px;">
+              <span>Mapa panorámico (${cords.length} cuerdas)</span>
+              <span>Azul: Bloque A · Ámbar: Bloque B · Rojo: NULL</span>
+            </div>
+            <div class="minimap-bar">
+              ${cords.map((c, idx) => {
+                const bg = c.valor === null
+                  ? '#d97b72'
+                  : (splitIdx !== null ? (idx < splitIdx ? '#1f5c6e' : '#8c5a1a') : '#716a5f');
+                return `<span class="minimap-seg" style="background:${bg};"></span>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        detail.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+            <h2 style="margin:0;">${escapeHtml(quipu.codigo_qu)} · ${escapeHtml(quipu.codigos_kh)} ${quipu.alias ? `(${escapeHtml(quipu.alias)})` : ''}</h2>
+            <span style="font-size:0.85rem;color:var(--muted);" class="tabular">${cords.length} cuerdas · ${groupSet.size || '—'} grupos · Suma: <strong>${totalVal.toLocaleString()}</strong></span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--muted);margin:6px 0 12px;">
+            <strong>Museo:</strong> ${escapeHtml(quipu.museo || 'N/A')} ·
+            <strong>Procedencia:</strong> ${escapeHtml(quipu.procedencia || 'N/A')} ·
+            <strong>Con valor:</strong> ${withVal}/${cords.length} ·
+            <strong>Con color:</strong> ${withCol}/${cords.length}
+          </p>
+          ${analysisBannerHtml}
+          ${minimapHtml}
+          <div class="cords-canvas">${cordsCanvasHtml}</div>
+          <div style="max-height:42vh;overflow:auto;margin-top:12px;">
+            <table>
+              <thead>
+                <tr><th>Pos</th><th>Grupo</th><th>Color</th><th>Valor</th><th>Nudos</th><th>Long (cm)</th><th>Estado valor</th></tr>
+              </thead>
+              <tbody>
+                ${cords.map((c) => `
+                  <tr>
+                    <td>${escapeHtml(c.posicion ?? '—')}</td>
+                    <td>${escapeHtml(c.grupo_ordinal ?? '—')}</td>
+                    <td>${c.color ? `${renderColorSwatch(c.color)} ${escapeHtml(c.color)}` : '<em>NULL</em>'}</td>
+                    <td>${c.valor === null ? '<em style="color:#b5473c">NULL</em>' : `<strong>${escapeHtml(c.valor)}</strong>`}</td>
+                    <td>${escapeHtml(c.n_nudos)}</td>
+                    <td>${escapeHtml(c.longitud_cm ?? '—')}</td>
+                    <td style="font-size:0.78rem;color:var(--muted);">${escapeHtml(c.estado_valor)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
           </div>
         `;
-      }).join('');
-
-      detail.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
-          <h2 style="margin:0;">${quipu.codigo_qu} · ${quipu.codigos_kh} ${quipu.alias ? `(${quipu.alias})` : ''}</h2>
-          <span style="font-size:0.85rem;color:var(--muted);">${cords.length} cuerdas · ${groupSet.size || '—'} grupos · Suma: <strong>${totalVal.toLocaleString()}</strong></span>
-        </div>
-        <p style="font-size:0.85rem;color:var(--muted);margin:6px 0 12px;">
-          <strong>Museo:</strong> ${quipu.museo || 'N/A'} ·
-          <strong>Procedencia:</strong> ${quipu.procedencia || 'N/A'} ·
-          <strong>Con valor:</strong> ${withVal}/${cords.length} ·
-          <strong>Con color:</strong> ${withCol}/${cords.length}
-        </p>
-        <div class="cords-canvas">${cordsCanvasHtml}</div>
-        <div style="max-height:42vh;overflow:auto;margin-top:12px;">
-          <table>
-            <thead>
-              <tr><th>Pos</th><th>Grupo</th><th>Color</th><th>Valor</th><th>Nudos</th><th>Long (cm)</th><th>Estado valor</th></tr>
-            </thead>
-            <tbody>
-              ${cords.map((c) => `
-                <tr>
-                  <td>${c.posicion ?? '—'}</td>
-                  <td>${c.grupo_ordinal ?? '—'}</td>
-                  <td>${c.color ? `${renderColorSwatch(c.color)} ${c.color}` : '<em>NULL</em>'}</td>
-                  <td>${c.valor === null ? '<em style="color:#b5473c">NULL</em>' : `<strong>${c.valor}</strong>`}</td>
-                  <td>${c.n_nudos}</td>
-                  <td>${c.longitud_cm ?? '—'}</td>
-                  <td style="font-size:0.78rem;color:var(--muted);">${c.estado_valor}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+        animateWithGsap((g) => g.fromTo('#quipuDetail .cords-canvas .cord-col', { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.008, ease: 'power1.out' }));
+      } catch (e) {
+        detail.innerHTML = `<div style="color:#b5473c;">Error al cargar detalle: ${escapeHtml(e.message)}</div>`;
+      }
     }
 
     const SQL_PRESETS = [
@@ -890,7 +1707,7 @@ LIMIT 8;</textarea>
     function setupSqlConsole() {
       const box = document.getElementById('sqlPresets');
       box.innerHTML = SQL_PRESETS.map((p, i) =>
-        `<button class="tab" style="border:1px solid var(--border);border-radius:6px;" data-idx="${i}">${p.label}</button>`
+        `<button class="tab" type="button" style="border:1px solid var(--border);border-radius:6px;" data-idx="${i}">${escapeHtml(p.label)}</button>`
       ).join('');
       box.querySelectorAll('button').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -899,6 +1716,21 @@ LIMIT 8;</textarea>
         });
       });
       document.getElementById('runSqlBtn').addEventListener('click', runCustomSql);
+      document.getElementById('copySqlBtn').addEventListener('click', async () => {
+        const sql = document.getElementById('sqlInput').value;
+        try {
+          await navigator.clipboard.writeText(sql);
+          document.getElementById('sqlStatus').textContent = 'SQL copiado al portapapeles.';
+        } catch {
+          document.getElementById('sqlStatus').textContent = 'No se pudo copiar automáticamente.';
+        }
+      });
+      document.getElementById('sqlInput').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runCustomSql();
+        }
+      });
     }
 
     async function runCustomSql() {
@@ -929,15 +1761,15 @@ LIMIT 8;</textarea>
         const cols = Object.keys(data.results[0]);
         out.innerHTML = `
           <table>
-            <thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+            <thead><tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
             <tbody>
-              ${data.results.map((r) => `<tr>${cols.map((c) => `<td>${r[c] === null ? '<em style="color:#b5473c">NULL</em>' : r[c]}</td>`).join('')}</tr>`).join('')}
+              ${data.results.map((r) => `<tr>${cols.map((c) => `<td>${r[c] === null ? '<em style="color:#b5473c">NULL</em>' : escapeHtml(r[c])}</td>`).join('')}</tr>`).join('')}
             </tbody>
           </table>
         `;
       } catch (e) {
         status.textContent = '';
-        out.innerHTML = `<p style="color:#b5473c;">Error de red: ${e.message}</p>`;
+        out.innerHTML = `<p style="color:#b5473c;">Error de red: ${escapeHtml(e.message)}</p>`;
       }
     }
 
@@ -991,90 +1823,145 @@ LIMIT 8;</textarea>
     }
 
     async function loadChallengeAnalysis() {
-      const minScore = Number(document.getElementById('minScoreInput')?.value || 55);
+      const minScore = Math.max(0, Math.min(100, Number(document.getElementById('minScoreInput')?.value || 55)));
+      syncUrlParams({ minScore });
+      const exportLink = document.getElementById('exportCsvLink');
+      if (exportLink) exportLink.href = `${API_BASE}/analysis/export?minScore=${minScore}`;
+
       const transBox = document.getElementById('challengeTransparency');
       transBox.innerHTML = '<div class="summary-box"><div class="label">Procesando</div><div class="value">...</div><div class="formula">Evaluando los 600 quipus</div></div>';
 
-      const res = await fetch(`${API_BASE}/analysis/overview?minScore=${minScore}`);
-      const data = await res.json();
-      const t = data.transparency;
+      try {
+        const res = await fetch(`${API_BASE}/analysis/overview?minScore=${minScore}`);
+        const data = await res.json();
+        const t = data.transparency;
 
-      transBox.innerHTML = `
-        <div class="summary-box">
-          <div class="label">Evaluables</div>
-          <div class="value" style="color:var(--estatal);">${t.evaluable_count} / ${t.total_quipus}</div>
-          <div class="formula">Con ≥ 6 cuerdas con valor numérico</div>
-        </div>
-        <div class="summary-box">
-          <div class="label">No evaluables (Transparencia)</div>
-          <div class="value" style="color:var(--fuera);">${t.non_evaluable_count}</div>
-          <div class="formula">Sin cuerdas (${t.reasons.sin_cuerdas}), pocos valores (${t.reasons.pocos_valores}), suma 0 (${t.reasons.suma_cero})</div>
-        </div>
-        <div class="summary-box">
-          <div class="label">Compatibles (≥ ${t.min_score_threshold} pts)</div>
-          <div class="value" style="color:var(--accent);">${t.compatible_count}</div>
-          <div class="formula">Nivel 1 · Regla Valor + Grupos + Color</div>
-        </div>
-      `;
-
-      document.getElementById('top5List').innerHTML = data.top5.map((c, i) => `
-        <div style="padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:#fff;margin-bottom:8px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>#${i + 1} · ${c.codigo_qu} (${c.codigos_kh})</strong>
-            <span class="badge">${c.score} pts</span>
+        transBox.innerHTML = `
+          <div class="summary-box">
+            <div class="label">Evaluables</div>
+            <div class="value" style="color:var(--estatal);">${t.evaluable_count} / ${t.total_quipus}</div>
+            <div class="formula">Con ≥ 6 cuerdas con valor numérico</div>
           </div>
-          <div style="font-size:0.78rem;color:var(--muted);margin:3px 0;">
-            ${c.procedencia} · Bloques: ${c.block_a_sum.toLocaleString()} (${c.ratio_a}%) / ${c.block_b_sum.toLocaleString()} · Grupos: ${c.groups_count} · NULLs: ${c.null_cords}/${c.total_cords}
+          <div class="summary-box">
+            <div class="label">No evaluables (Transparencia)</div>
+            <div class="value" style="color:var(--fuera);">${t.non_evaluable_count}</div>
+            <div class="formula">Sin cuerdas (${t.reasons.sin_cuerdas}), pocos valores (${t.reasons.pocos_valores}), suma 0 (${t.reasons.suma_cero})</div>
           </div>
-          <div style="display:flex;gap:6px;margin-top:6px;">
-            <button class="btn-sm" onclick="inspectQuipuInCorpus('${c.codigo_qu}')">Ver en Corpus</button>
-            <button class="btn-sm" onclick="triggerPermutation('${c.codigo_qu}')">Validar Azar (Nivel 3)</button>
+          <div class="summary-box">
+            <div class="label">Compatibles (≥ ${t.min_score_threshold} pts)</div>
+            <div class="value" style="color:var(--accent);">${t.compatible_count}</div>
+            <div class="formula">Nivel 1 · Regla Valor + Grupos + Color</div>
           </div>
-        </div>
-      `).join('');
-
-      const cmp = data.comparison_5_vs_6;
-      if (cmp) {
-        const f = cmp.fifth;
-        const s = cmp.sixth;
-        const fmtDelta = (v) => (v > 0 ? `+${v}` : `${v}`);
-        document.getElementById('compare5vs6').innerHTML = `
-          <p style="margin-top:0;">Brecha entre #5 (<strong>${f.codigo_qu}</strong>: ${f.score} pts) y #6 (<strong>${s.codigo_qu}</strong>: ${s.score} pts): <strong>${cmp.score_gap} pts</strong>. Factor decisivo: <strong>${cmp.decisive_factor}</strong>.</p>
-          <table>
-            <thead><tr><th>Criterio</th><th>#5 (${f.codigo_qu})</th><th>#6 (${s.codigo_qu})</th><th>Diferencia</th></tr></thead>
-            <tbody>
-              <tr><td>Balance (35)</td><td>${f.balance_score}</td><td>${s.balance_score}</td><td><strong>${fmtDelta(cmp.deltas.balance)}</strong></td></tr>
-              <tr><td>Grupos (25)</td><td>${f.structure_score}</td><td>${s.structure_score}</td><td><strong>${fmtDelta(cmp.deltas.structure)}</strong></td></tr>
-              <tr><td>Color (20)</td><td>${f.color_score}</td><td>${s.color_score}</td><td><strong>${fmtDelta(cmp.deltas.color)}</strong></td></tr>
-              <tr><td>Completitud (20)</td><td>${f.completeness_score}</td><td>${s.completeness_score}</td><td><strong>${fmtDelta(cmp.deltas.completeness)}</strong></td></tr>
-            </tbody>
-          </table>
         `;
-      } else {
-        document.getElementById('compare5vs6').innerHTML = '<p>No hay suficientes candidatos para comparar #5 vs #6.</p>';
+
+        document.getElementById('top5List').innerHTML = data.top5.map((c, i) => `
+          <div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;margin-bottom:8px;" data-top5-qu="${escapeHtml(c.codigo_qu)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>#${i + 1} · ${escapeHtml(c.codigo_qu)} (${escapeHtml(c.codigos_kh)})</strong>
+              <span class="badge tabular">${c.score} pts</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);margin:4px 0;">
+              ${escapeHtml(c.procedencia)} · Bloques: ${Number(c.block_a_sum).toLocaleString()} (${c.ratio_a}%) / ${Number(c.block_b_sum).toLocaleString()} · Grupos: ${c.groups_count} · NULLs: ${c.null_cords}/${c.total_cords}
+            </div>
+            <div class="score-meters">
+              <div class="score-meter">Balance ${c.balance_score}/35
+                <div class="score-track"><div class="score-fill estatal" style="width:${Math.round((c.balance_score/35)*100)}%"></div></div>
+              </div>
+              <div class="score-meter">Grupos ${c.structure_score}/25
+                <div class="score-track"><div class="score-fill local" style="width:${Math.round((c.structure_score/25)*100)}%"></div></div>
+              </div>
+              <div class="score-meter">Color ${c.color_score}/20
+                <div class="score-track"><div class="score-fill" style="width:${Math.round((c.color_score/20)*100)}%"></div></div>
+              </div>
+              <div class="score-meter">Datos ${c.completeness_score}/20
+                <div class="score-track"><div class="score-fill fuera" style="width:${Math.round((c.completeness_score/20)*100)}%"></div></div>
+              </div>
+            </div>
+            <div class="top5-perm-status" style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-sm" onclick="inspectQuipuInCorpus('${escapeHtml(c.codigo_qu)}')">Ver en Corpus</button>
+              <button type="button" class="btn-sm" onclick="triggerPermutation('${escapeHtml(c.codigo_qu)}')">Validar Azar (Nivel 3)</button>
+            </div>
+          </div>
+        `).join('');
+
+        const cmp = data.comparison_5_vs_6;
+        if (cmp) {
+          const f = cmp.fifth;
+          const s = cmp.sixth;
+          const fmtDelta = (v) => (v > 0 ? `+${v}` : `${v}`);
+          document.getElementById('compare5vs6').innerHTML = `
+            <p style="margin-top:0;">Brecha entre #5 (<strong>${escapeHtml(f.codigo_qu)}</strong>: ${f.score} pts) y #6 (<strong>${escapeHtml(s.codigo_qu)}</strong>: ${s.score} pts): <strong>${cmp.score_gap} pts</strong>. Factor decisivo: <strong>${escapeHtml(cmp.decisive_factor)}</strong>.</p>
+            <table>
+              <thead><tr><th>Criterio</th><th>#5 (${escapeHtml(f.codigo_qu)})</th><th>#6 (${escapeHtml(s.codigo_qu)})</th><th>Diferencia</th></tr></thead>
+              <tbody>
+                <tr><td>Balance (35)</td><td>${f.balance_score}</td><td>${s.balance_score}</td><td><strong>${fmtDelta(cmp.deltas.balance)}</strong></td></tr>
+                <tr><td>Grupos (25)</td><td>${f.structure_score}</td><td>${s.structure_score}</td><td><strong>${fmtDelta(cmp.deltas.structure)}</strong></td></tr>
+                <tr><td>Color (20)</td><td>${f.color_score}</td><td>${s.color_score}</td><td><strong>${fmtDelta(cmp.deltas.color)}</strong></td></tr>
+                <tr><td>Completitud (20)</td><td>${f.completeness_score}</td><td>${s.completeness_score}</td><td><strong>${fmtDelta(cmp.deltas.completeness)}</strong></td></tr>
+              </tbody>
+            </table>
+          `;
+        } else {
+          document.getElementById('compare5vs6').innerHTML = '<p>No hay suficientes candidatos para comparar #5 vs #6.</p>';
+        }
+
+        document.getElementById('compatibleTable').innerHTML = data.compatible.slice(0, 100).map((c) => `
+          <tr>
+            <td><strong>${escapeHtml(c.codigo_qu)}</strong> <span style="color:var(--muted);font-size:0.76rem;">(${escapeHtml(c.codigos_kh)})</span></td>
+            <td style="font-size:0.78rem;color:var(--muted);">${escapeHtml(c.procedencia)}</td>
+            <td><strong>${c.score}</strong></td>
+            <td>${c.balance_score}</td>
+            <td>${c.structure_score}</td>
+            <td>${c.color_score}</td>
+            <td>${c.completeness_score}</td>
+            <td style="font-size:0.78rem;">${Number(c.block_a_sum).toLocaleString()} / ${Number(c.block_b_sum).toLocaleString()} (${c.ratio_a}%)</td>
+            <td style="font-size:0.78rem;">${c.null_cords}/${c.total_cords}</td>
+            <td>
+              <button type="button" class="btn-sm" onclick="inspectQuipuInCorpus('${escapeHtml(c.codigo_qu)}')">Ver</button>
+              <button type="button" class="btn-sm" onclick="triggerPermutation('${escapeHtml(c.codigo_qu)}')">Azar</button>
+            </td>
+          </tr>
+        `).join('');
+
+        animateWithGsap((g) => {
+          g.fromTo('#challengeTransparency .summary-box', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.06, ease: 'power2.out' });
+          g.fromTo('#top5List .score-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.4, stagger: 0.02, ease: 'power2.out' });
+        });
+
+        if (data.top5.length && !document.getElementById('permQuInput').value) {
+          document.getElementById('permQuInput').value = data.top5[0].codigo_qu;
+          triggerPermutation(data.top5[0].codigo_qu);
+        }
+      } catch (e) {
+        transBox.innerHTML = `<div class="summary-box" style="color:#b5473c;">Error al calcular análisis: ${escapeHtml(e.message)}</div>`;
       }
+    }
 
-      document.getElementById('compatibleTable').innerHTML = data.compatible.map((c) => `
-        <tr>
-          <td><strong>${c.codigo_qu}</strong> <span style="color:var(--muted);font-size:0.76rem;">(${c.codigos_kh})</span></td>
-          <td style="font-size:0.78rem;color:var(--muted);">${c.procedencia}</td>
-          <td><strong>${c.score}</strong></td>
-          <td>${c.balance_score}</td>
-          <td>${c.structure_score}</td>
-          <td>${c.color_score}</td>
-          <td>${c.completeness_score}</td>
-          <td style="font-size:0.78rem;">${c.block_a_sum.toLocaleString()} / ${c.block_b_sum.toLocaleString()} (${c.ratio_a}%)</td>
-          <td style="font-size:0.78rem;">${c.null_cords}/${c.total_cords}</td>
-          <td>
-            <button class="btn-sm" onclick="inspectQuipuInCorpus('${c.codigo_qu}')">Ver</button>
-            <button class="btn-sm" onclick="triggerPermutation('${c.codigo_qu}')">Azar</button>
-          </td>
-        </tr>
-      `).join('');
-
-      if (data.top5.length && !document.getElementById('permQuInput').value) {
-        document.getElementById('permQuInput').value = data.top5[0].codigo_qu;
-        triggerPermutation(data.top5[0].codigo_qu);
+    async function validateTop5Batch() {
+      const btn = document.getElementById('validateTop5Btn');
+      const iterations = Number(document.getElementById('permIterInput')?.value || 200);
+      btn.disabled = true;
+      btn.textContent = 'Validando Top 5...';
+      try {
+        const res = await fetch(`${API_BASE}/analysis/top5-permutations?iterations=${iterations}`);
+        const data = await res.json();
+        (data.items || []).forEach((item) => {
+          const card = document.querySelector(`[data-top5-qu="${CSS.escape(item.codigo_qu)}"] .top5-perm-status`);
+          if (card) {
+            card.innerHTML = `
+              <span class="pill ${item.is_significant ? 'estatal' : 'fuera_del_resumen'}">
+                p = ${item.p_value} (${item.is_significant ? 'Significativo' : 'No supera p ≤ 0.05'})
+              </span>
+              <span style="margin-left:6px;">Media azar: ${item.shuffled_mean} pts · Seed: <code>${item.seed}</code></span>
+            `;
+          }
+        });
+      } catch (e) {
+        alert(`Error en validación en lote: ${e.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Validar Top 5 (Nivel 3)';
       }
     }
 
@@ -1093,54 +1980,62 @@ LIMIT 8;</textarea>
       const iterations = Number(document.getElementById('permIterInput').value || 200);
       const out = document.getElementById('permResult');
       if (!codigoQu) return;
-      out.innerHTML = 'Ejecutando simulaciones de permutación...';
+      out.innerHTML = 'Ejecutando simulaciones deterministas de permutación...';
 
-      const res = await fetch(`${API_BASE}/analysis/permutation/${encodeURIComponent(codigoQu)}?iterations=${iterations}`);
-      const data = await res.json();
-      if (!res.ok) {
-        out.innerHTML = `<span style="color:#b5473c;font-weight:600;">${data.error}</span>`;
-        return;
+      try {
+        const res = await fetch(`${API_BASE}/analysis/permutation/${encodeURIComponent(codigoQu)}?iterations=${iterations}`);
+        const data = await res.json();
+        if (!res.ok) {
+          out.innerHTML = `<span style="color:#b5473c;font-weight:600;">${escapeHtml(data.error)}</span>`;
+          return;
+        }
+
+        const maxCount = Math.max(1, ...data.histogram.map((b) => b.count));
+        const realBinIdx = Math.min(19, Math.max(0, Math.floor(data.real_score / 5)));
+
+        out.innerHTML = `
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+            <span><strong>${escapeHtml(data.quipu.codigo_qu)} (${escapeHtml(data.quipu.codigos_kh)})</strong></span>
+            <span>Puntaje real: <strong style="color:var(--accent);">${data.real_score} pts</strong></span>
+            <span>Media al azar (${data.iterations} mezclas): <strong>${data.shuffled_mean} pts</strong> (rango ${data.shuffled_min}–${data.shuffled_max})</span>
+            <span>p-value empírico: <strong>${data.p_value}</strong> (${data.ge_count}/${data.iterations} mezclas ≥ real)</span>
+            <span>Seed: <code>${data.seed}</code></span>
+            <span class="pill ${data.is_significant ? 'estatal' : 'fuera_del_resumen'}">
+              ${data.is_significant ? 'Regularidad significativa (p ≤ 0.05)' : 'No supera umbral p ≤ 0.05'}
+            </span>
+          </div>
+          <div class="hist-chart" title="Distribución de puntajes aleatorios vs puntaje real (barra roja)">
+            ${data.histogram.map((b, idx) => {
+              const pct = Math.round((b.count / maxCount) * 100);
+              const isReal = idx === realBinIdx;
+              return `
+                <div class="hist-bar-wrap" title="Rango ${b.label} pts: ${b.count} mezclas${isReal ? ' (PUNTAJE REAL)' : ''}">
+                  <div class="hist-bar ${isReal ? 'real-bin' : ''}" style="height:${Math.max(3, pct)}%;"></div>
+                  <div class="hist-label">${b.min}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">
+            Barra gris: frecuencia de puntajes tras mezclar el orden de las cuerdas · Barra roja: intervalo del puntaje real (${data.real_score} pts).
+          </div>
+        `;
+        animateWithGsap((g) => g.fromTo('#permResult .hist-bar', { scaleY: 0 }, { scaleY: 1, duration: 0.35, stagger: 0.015, ease: 'power2.out' }));
+      } catch (e) {
+        out.innerHTML = `<span style="color:#b5473c;font-weight:600;">Error de red: ${escapeHtml(e.message)}</span>`;
       }
-
-      const maxCount = Math.max(1, ...data.histogram.map((b) => b.count));
-      const realBinIdx = Math.min(19, Math.max(0, Math.floor(data.real_score / 5)));
-
-      out.innerHTML = `
-        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
-          <span><strong>${data.quipu.codigo_qu} (${data.quipu.codigos_kh})</strong></span>
-          <span>Puntaje real: <strong style="color:var(--accent);">${data.real_score} pts</strong></span>
-          <span>Media al azar (${data.iterations} mezclas): <strong>${data.shuffled_mean} pts</strong> (rango ${data.shuffled_min}–${data.shuffled_max})</span>
-          <span>p-value empírico: <strong>${data.p_value}</strong> (${data.ge_count}/${data.iterations} mezclas ≥ real)</span>
-          <span class="pill ${data.is_significant ? 'estatal' : 'fuera_del_resumen'}">
-            ${data.is_significant ? 'Regularidad significativa (p ≤ 0.05)' : 'No supera umbral p ≤ 0.05'}
-          </span>
-        </div>
-        <div class="hist-chart" title="Distribución de puntajes aleatorios vs puntaje real (barra roja)">
-          ${data.histogram.map((b, idx) => {
-            const pct = Math.round((b.count / maxCount) * 100);
-            const isReal = idx === realBinIdx;
-            return `
-              <div class="hist-bar-wrap" title="Rango ${b.label} pts: ${b.count} mezclas${isReal ? ' (AQUÍ ESTÁ EL PUNTAJE REAL)' : ''}">
-                <div class="hist-bar ${isReal ? 'real-bin' : ''}" style="height:${Math.max(3, pct)}%;"></div>
-                <div class="hist-label">${b.min}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-        <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">
-          Barra gris: frecuencia de puntajes tras mezclar el orden de las cuerdas · Barra roja: intervalo del puntaje real (${data.real_score} pts).
-        </div>
-      `;
     }
 
+    const debouncedLoadQuipus = debounce(loadQuipus, 250);
     document.getElementById('runAnalysisBtn').addEventListener('click', loadChallengeAnalysis);
+    document.getElementById('validateTop5Btn').addEventListener('click', validateTop5Batch);
     document.getElementById('runPermBtn').addEventListener('click', runPermutation);
     document.getElementById('glossarySearch').addEventListener('input', renderGlossary);
 
-    document.getElementById('searchInput').addEventListener('input', loadQuipus);
+    document.getElementById('searchInput').addEventListener('input', debouncedLoadQuipus);
     document.getElementById('minCordsInput').addEventListener('input', (e) => {
       document.getElementById('minCordsLabel').textContent = e.target.value;
-      loadQuipus();
+      debouncedLoadQuipus();
     });
 
     setupSqlConsole();

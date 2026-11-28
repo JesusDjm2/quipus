@@ -24,3 +24,7 @@ Homestead.yaml
 Thumbs.db
 
 /storage/app/quipu/*.sqlite
+
+# Bases, Sección 8: el dataset y los materiales oficiales no se redistribuyen.
+/storage/app/quipu/
+/public/images/huanuco-qu10001.png

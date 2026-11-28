@@ -9,10 +9,61 @@ class QuipuCsvService
 {
     public function getHuanucoCords(): array
     {
-        return $this->parseAssocCsv(
+        $rows = $this->parseAssocCsv(
             storage_path('app/quipu/huanuco-QU10001.csv'),
             ['valor']
         );
+
+        $visita1549 = $this->getVisita1549Map();
+
+        return array_map(static function (array $row) use ($visita1549): array {
+            $key = (string) ($row['cuerda'] ?? '');
+            $info = $visita1549[$key] ?? null;
+
+            $row['servicio_1549'] = $info['servicio'] ?? 'Subsidiaria registrada en el modelo moderno';
+            $row['destino_1549'] = $info['destino'] ?? 'Subordinada';
+            $row['ambito_1549'] = $info['ambito'] ?? 'subsidiaria';
+
+            return $row;
+        }, $rows);
+    }
+
+    /**
+     * Correspondencia oficial de las 26 cuerdas de la Visita de 1549 a los Chupaychos
+     * (Murra, 1982 / World History Commons).
+     */
+    private function getVisita1549Map(): array
+    {
+        return [
+            '1' => ['servicio' => 'Construcción de muros a tiempo completo en el Cuzco', 'destino' => 'Cuzco', 'ambito' => 'cuzco'],
+            '2' => ['servicio' => 'Cultivo de campos en el Cuzco para sustento', 'destino' => 'Cuzco', 'ambito' => 'cuzco'],
+            '3' => ['servicio' => 'Servidores personales de Huayna Cápac', 'destino' => 'Cuzco / Élite Inca', 'ambito' => 'cuzco'],
+            '3.1' => ['servicio' => 'Subsidiaria asociada al servicio de Huayna Cápac (fuera de subtotal)', 'destino' => 'Subordinada', 'ambito' => 'subsidiaria'],
+            '4' => ['servicio' => 'Custodia de la panaca / cuerpo de Túpac Inca Yupanqui', 'destino' => 'Cuzco / Élite Inca', 'ambito' => 'cuzco'],
+            '4.1' => ['servicio' => 'Subsidiaria asociada a custodia de Túpac Inca Yupanqui (fuera de subtotal)', 'destino' => 'Subordinada', 'ambito' => 'subsidiaria'],
+            '5' => ['servicio' => 'Asistentes para custodiar las armas del Inca', 'destino' => 'Cuzco / Élite Inca', 'ambito' => 'cuzco'],
+            '6' => ['servicio' => 'Custodia militar de la región de Chachapoyas', 'destino' => 'Frontera Chachapoyas', 'ambito' => 'frontera'],
+            '7' => ['servicio' => 'Custodia militar en Quito', 'destino' => 'Frontera Quito', 'ambito' => 'frontera'],
+            '8' => ['servicio' => 'Custodia del cuerpo de Huayna Cápac tras su muerte', 'destino' => 'Cuzco / Élite Inca', 'ambito' => 'cuzco'],
+            '9' => ['servicio' => 'Elaboración de adornos de plumas', 'destino' => 'Tributo artesanal', 'ambito' => 'local'],
+            '10' => ['servicio' => 'Recolección de miel', 'destino' => 'Tributo productivo', 'ambito' => 'local'],
+            '11' => ['servicio' => 'Tejido de telas finas (cumbi)', 'destino' => 'Tributo textil', 'ambito' => 'local'],
+            '12' => ['servicio' => 'Preparación de tintes y colorantes', 'destino' => 'Tributo artesanal', 'ambito' => 'local'],
+            '13' => ['servicio' => 'Cuidado de ganado (camélidos)', 'destino' => 'Pastoreo regional', 'ambito' => 'local'],
+            '14' => ['servicio' => 'Vigilancia de cultivos de maíz (mayor parte al Cuzco, resto a depósitos)', 'destino' => 'Cuzco / Huánuco Pampa', 'ambito' => 'huanuco'],
+            '15' => ['servicio' => 'Cultivo de ajíes llevados al Cuzco', 'destino' => 'Cuzco', 'ambito' => 'cuzco'],
+            '16' => ['servicio' => 'Producción de sal (60, a veces 45 indígenas)', 'destino' => 'Producción local', 'ambito' => 'local'],
+            '17' => ['servicio' => 'Cultivo de coca para el Cuzco y depósitos de Huánuco Pampa', 'destino' => 'Cuzco / Huánuco Pampa', 'ambito' => 'huanuco'],
+            '18' => ['servicio' => 'Acompañantes del Inca en la caza de ciervos', 'destino' => 'Servicio al Inca', 'ambito' => 'cuzco'],
+            '19' => ['servicio' => 'Fabricación de suelas para el Cuzco y los depósitos', 'destino' => 'Cuzco / Huánuco Pampa', 'ambito' => 'huanuco'],
+            '20' => ['servicio' => 'Carpinteros de platos y cuencos llevados al Cuzco', 'destino' => 'Cuzco', 'ambito' => 'cuzco'],
+            '21' => ['servicio' => 'Alfareros de vasijas llevadas a Huánuco Pampa', 'destino' => 'Huánuco Pampa', 'ambito' => 'huanuco'],
+            '22' => ['servicio' => 'Custodia del tampu (puesto de paso) en Huánuco', 'destino' => 'Huánuco Pampa / Tampu', 'ambito' => 'huanuco'],
+            '23' => ['servicio' => 'Transporte de cargas entre tampu, Pumpu y Sutun Cancha', 'destino' => 'Red vial / Tampu', 'ambito' => 'huanuco'],
+            '24' => ['servicio' => 'Custodia de las mujeres del Inca', 'destino' => 'Servicio al Inca', 'ambito' => 'cuzco'],
+            '25' => ['servicio' => 'Guerreros y cargadores de hamacas del Inca hasta Quito', 'destino' => 'Cuzco / Quito', 'ambito' => 'frontera'],
+            '26' => ['servicio' => 'Labores agrícolas y tareas locales sin salir de su territorio', 'destino' => 'Territorio Chupaychu', 'ambito' => 'local'],
+        ];
     }
 
     public function getHuanucoSpacing(): array
