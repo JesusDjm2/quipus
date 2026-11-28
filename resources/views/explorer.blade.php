@@ -2480,24 +2480,37 @@ LIMIT 8;</textarea>
       });
 
       let tick = 0;
+      let idleBlend = 0;
+      let orbitMap = null;
+
       function step() {
         tick += 1;
         const w = vw();
         const h = vh();
 
-        // Si el mouse está quieto, reunimos suavemente los 10 íconos más cercanos en órbita
-        let orbitSet = null;
         if (mouse.active && mouse.isIdle) {
-          const ranked = items
-            .map((it, idx) => ({
-              idx,
-              d2: (it.x - mouse.x) ** 2 + (it.y - mouse.y) ** 2,
-            }))
-            .sort((a, b) => a.d2 - b.d2)
-            .slice(0, 10);
-          orbitSet = new Map();
-          ranked.forEach((r, slot) => orbitSet.set(r.idx, slot));
+          idleBlend = Math.min(1, idleBlend + (1 - idleBlend) * 0.025);
+          if (!orbitMap) {
+            const ranked = items
+              .map((it, idx) => ({
+                idx,
+                d2: (it.x - mouse.x) ** 2 + (it.y - mouse.y) ** 2,
+                ang: Math.atan2(it.y - mouse.y, it.x - mouse.x),
+              }))
+              .sort((a, b) => a.d2 - b.d2)
+              .slice(0, 10)
+              .sort((a, b) => a.ang - b.ang);
+            orbitMap = new Map();
+            ranked.forEach((r, slot) => orbitMap.set(r.idx, { slot, baseAng: r.ang }));
+          }
+        } else {
+          idleBlend = Math.max(0, idleBlend - 0.06);
+          if (idleBlend <= 0.01) orbitMap = null;
         }
+
+        const ORBIT_COUNT = 10;
+        const PERFECT_RADIUS = 76;
+        const spin = tick * 0.012;
 
         items.forEach((it, idx) => {
           const homeX = it.homePctX * w + Math.sin(tick * it.floatSpeed + it.phase) * 10;
@@ -2508,20 +2521,22 @@ LIMIT 8;</textarea>
           let targetScale = 0.88 + (idx % 3) * 0.08;
           let isNear = false;
 
-          if (orbitSet && orbitSet.has(idx)) {
-            const slot = orbitSet.get(idx);
-            const ringAngle = (slot / 10) * Math.PI * 2 + tick * 0.011;
-            const ringRadius = 64 + (slot % 2) * 20;
-            targetX = mouse.x + Math.cos(ringAngle) * ringRadius - 9;
-            targetY = mouse.y + Math.sin(ringAngle) * ringRadius - 9;
-            targetScale = 1.08;
+          if (orbitMap && orbitMap.has(idx) && idleBlend > 0.01) {
+            const { slot } = orbitMap.get(idx);
+            const idealAngle = (slot / ORBIT_COUNT) * Math.PI * 2 + spin;
+            const ringRadius = 115 - (115 - PERFECT_RADIUS) * idleBlend;
+            const orbitX = mouse.x + Math.cos(idealAngle) * ringRadius - 9;
+            const orbitY = mouse.y + Math.sin(idealAngle) * ringRadius - 9;
+            targetX = homeX + (orbitX - homeX) * idleBlend;
+            targetY = homeY + (orbitY - homeY) * idleBlend;
+            targetScale = 1 + 0.08 * idleBlend;
             isNear = true;
           } else if (mouse.active) {
             const dx = mouse.x - it.x;
             const dy = mouse.y - it.y;
             const dist = Math.hypot(dx, dy);
             if (dist < 190) {
-              const pull = (1 - dist / 190) * 0.28;
+              const pull = (1 - dist / 190) * 0.25;
               targetX = it.x + dx * pull;
               targetY = it.y + dy * pull;
               targetScale = 1.04;
@@ -2529,18 +2544,42 @@ LIMIT 8;</textarea>
             }
           }
 
-          // Física de resorte suave (baja intensidad, sin movimientos bruscos)
-          const k = isNear ? 0.032 : 0.02;
-          const friction = 0.89;
+          // Física de resorte suave
+          const k = isNear ? (0.022 + 0.028 * idleBlend) : 0.02;
+          const friction = 0.88;
           it.vx = (it.vx + (targetX - it.x) * k) * friction;
           it.vy = (it.vy + (targetY - it.y) * k) * friction;
           it.x += it.vx;
           it.y += it.vy;
-
           it.scale += (targetScale - it.scale) * 0.08;
-          const rot = Math.sin(tick * 0.012 + it.phase) * 8 + it.vx * 0.4;
+          it.isNear = isNear;
+        });
 
-          it.el.classList.toggle('active', isNear);
+        // Separación entre pares para que nunca se sobrepongan
+        const MIN_GAP = 34;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i];
+            const b = items[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > 0.001 && d2 < MIN_GAP * MIN_GAP) {
+              const d = Math.sqrt(d2);
+              const push = ((MIN_GAP - d) / d) * 0.35;
+              const px = dx * push;
+              const py = dy * push;
+              a.x -= px;
+              a.y -= py;
+              b.x += px;
+              b.y += py;
+            }
+          }
+        }
+
+        items.forEach((it) => {
+          const rot = Math.sin(tick * 0.012 + it.phase) * 8 + it.vx * 0.35;
+          it.el.classList.toggle('active', it.isNear);
           it.el.style.transform = `translate3d(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${it.scale.toFixed(2)})`;
         });
 
